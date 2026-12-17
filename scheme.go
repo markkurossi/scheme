@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -145,9 +145,9 @@ func New() (*Scheme, error) {
 func NewWithParams(params Params) (*Scheme, error) {
 	scm := &Scheme{
 		Params:  params,
-		Stdin:   NewPort(os.Stdin),
-		Stdout:  NewPort(os.Stdout),
-		Stderr:  NewPort(os.Stderr),
+		Stdin:   NewPort("stdin", os.Stdin),
+		Stdout:  NewPort("stdout", os.Stdout),
+		Stderr:  NewPort("stderr", os.Stderr),
 		macros:  make(map[string]*Macro),
 		stack:   make([]Value, 4096), // XXX initial stack depth
 		symbols: make(map[string]*Symbol),

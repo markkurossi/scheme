@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -271,7 +271,7 @@ func bytecode(scm *scheme.Scheme, file string) error {
 
 	c := scheme.NewParser(scm)
 
-	library, err := c.Parse(file, in)
+	library, err := c.Parse(file, scheme.NewSexprParser(file, in))
 	if err != nil {
 		return err
 	}

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -17,6 +17,35 @@ import (
 // ErrSexprNext signals the S-expression parser to parse the next
 // expression. This error can be returned from the SexprParser.Filter.
 var ErrSexprNext = errors.New("next-sexpr")
+
+// SexprSource defines s-expression source interface.
+type SexprSource interface {
+	Next() (Value, error)
+}
+
+// SexprVender implements SexprSource for a pre-defined array of
+// s-expressions.
+type SexprVender struct {
+	Values []Value
+}
+
+// Next implements SexprSource.Next.
+func (v *SexprVender) Next() (Value, error) {
+	if len(v.Values) == 0 {
+		return nil, io.EOF
+	}
+	sexpr := v.Values[0]
+	v.Values = v.Values[1:]
+
+	return sexpr, nil
+}
+
+// NewSexprVender creates a new SexprVender for the s-expression in.
+func NewSexprVender(in []Value) SexprSource {
+	return &SexprVender{
+		Values: in,
+	}
+}
 
 // SexprParser implements S-expression parser.
 type SexprParser struct {

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -7,6 +7,7 @@
 package scheme
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 
@@ -14,6 +15,20 @@ import (
 )
 
 var rnrsIOPortsBuiltins = []Builtin{
+	{
+		Name:   "open-string-input-port",
+		Args:   []string{"string"},
+		Return: types.Port,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			str, ok := args[0].(String)
+			if !ok {
+				return nil, fmt.Errorf("invalid string: %v", args[0])
+			}
+			buf := bytes.NewBuffer([]byte(str))
+
+			return NewPort("", buf), nil
+		},
+	},
 	{
 		Name:   "get-line",
 		Args:   []string{"port"},
@@ -39,6 +54,18 @@ var rnrsIOPortsBuiltins = []Builtin{
 				result = append(result, buf[0])
 			}
 			return String(result), nil
+		},
+	},
+	{
+		Name:   "get-datum",
+		Args:   []string{"port"},
+		Return: types.Any,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			port, ok := args[0].(*Port)
+			if !ok {
+				return nil, fmt.Errorf("invalid port: %v", args[0])
+			}
+			return port.Sexpr()
 		},
 	},
 }

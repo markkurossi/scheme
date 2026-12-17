@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -16,12 +16,15 @@ import (
 
 // Port implements Scheme ports.
 type Port struct {
-	Native interface{}
+	Name        string
+	Native      interface{}
+	SexprSource SexprSource
 }
 
 // NewPort creates a new port for the native I/O channel.
-func NewPort(native interface{}) *Port {
+func NewPort(name string, native interface{}) *Port {
 	return &Port{
+		Name:   name,
 		Native: native,
 	}
 }
@@ -50,6 +53,18 @@ func (p *Port) Read(buf []byte) (int, error) {
 		return reader.Read(buf)
 	}
 	return 0, fmt.Errorf("invalid input port: %s", p)
+}
+
+// Sexpr reads the next s-expression from the port.
+func (p *Port) Sexpr() (Value, error) {
+	if p.SexprSource == nil {
+		reader, ok := p.Native.(io.Reader)
+		if !ok {
+			return nil, fmt.Errorf("invalid input port: %s", p)
+		}
+		p.SexprSource = NewSexprParser(p.Name, reader)
+	}
+	return p.SexprSource.Next()
 }
 
 // Scheme returns the value as a Scheme string.
@@ -212,7 +227,7 @@ var rnrsIOSimpleBuiltins = []Builtin{
 			if err != nil {
 				return nil, err
 			}
-			return NewPort(f), nil
+			return NewPort(string(filename), f), nil
 		},
 	},
 	{
@@ -229,6 +244,23 @@ var rnrsIOSimpleBuiltins = []Builtin{
 				return nil, nil
 			}
 			return nil, closer.Close()
+		},
+	},
+	{
+		Name:   "read",
+		Args:   []string{"[port]"},
+		Return: types.Any,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			var ok bool
+			port := scm.Stdin
+
+			if len(args) == 1 {
+				port, ok = args[0].(*Port)
+				if !ok {
+					return nil, fmt.Errorf("invalid input port: %v", args[0])
+				}
+			}
+			return port.Sexpr()
 		},
 	},
 	{
@@ -292,6 +324,35 @@ var rnrsIOSimpleBuiltins = []Builtin{
 				return nil, fmt.Errorf("%v", err)
 			}
 			return nil, nil
+		},
+	},
+	{
+		Name:   "set-port-filename!",
+		Args:   []string{"port", "name<string>"},
+		Return: types.Port,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			port, ok := args[0].(*Port)
+			if !ok {
+				return nil, fmt.Errorf("invalid port: %v", args[0])
+			}
+			name, ok := args[1].(String)
+			if !ok {
+				return nil, fmt.Errorf("invalid string: %v", args[1])
+			}
+			port.Name = string(name)
+			return port, nil
+		},
+	},
+	{
+		Name:   "port-filename",
+		Args:   []string{"port"},
+		Return: types.Port,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			port, ok := args[0].(*Port)
+			if !ok {
+				return nil, fmt.Errorf("invalid port: %v", args[0])
+			}
+			return String(port.Name), nil
 		},
 	},
 }

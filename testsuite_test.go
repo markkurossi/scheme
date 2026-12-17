@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -22,7 +22,7 @@ func newTestScheme(t *testing.T) *Scheme {
 	if err != nil {
 		t.Fatal(err)
 	}
-	log := NewPort(&logger{
+	log := NewPort("logger", &logger{
 		t: t,
 	})
 	scm.Stdout = log

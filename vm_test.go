@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -163,7 +163,7 @@ func TestVM(t *testing.T) {
 			t.Fatalf("failed to create virtual machine: %v", err)
 		}
 		stdout := &strings.Builder{}
-		scm.Stdout = NewPort(stdout)
+		scm.Stdout = NewPort("stdout", stdout)
 
 		v, err := scm.Eval(fmt.Sprintf("test-%d", idx),
 			strings.NewReader(test.i))

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -98,7 +98,7 @@ func (scm *Scheme) LoadFile(file string) (Value, error) {
 func (scm *Scheme) Load(source string, in io.Reader) (Value, error) {
 	c := NewParser(scm)
 
-	library, err := c.Parse(source, in)
+	library, err := c.Parse(source, NewSexprParser(source, in))
 	if err != nil {
 		return nil, err
 	}

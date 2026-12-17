@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -34,9 +34,7 @@ func NewParser(scm *Scheme) *Parser {
 }
 
 // Parse parses the source.
-func (p *Parser) Parse(source string, in io.Reader) (*Library, error) {
-	sexpr := NewSexprParser(source, in)
-
+func (p *Parser) Parse(source string, sexpr SexprSource) (*Library, error) {
 	p.source = source
 	p.scm.Parsing = true
 
@@ -156,7 +154,7 @@ func (p *Parser) Parse(source string, in io.Reader) (*Library, error) {
 	return library, nil
 }
 
-func (p *Parser) nextSexpr(sexpr *SexprParser) (Value, error) {
+func (p *Parser) nextSexpr(sexpr SexprSource) (Value, error) {
 	for {
 		v, err := sexpr.Next()
 		if err != nil {

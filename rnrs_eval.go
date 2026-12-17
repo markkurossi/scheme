@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -202,12 +202,27 @@ var rnrsEvalBuiltins = []Builtin{
 		},
 	},
 	{
-		Name:   "eval",
+		Name:   "eval-old",
 		Args:   []string{"obj", "obj"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			env := NewEvalEnv(scm)
 			return Eval(args[0], env)
+		},
+	},
+	{
+		Name:   "scheme::eval",
+		Args:   []string{"obj", "obj"},
+		Return: types.Any,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			parser := NewParser(scm)
+			lib, err := parser.Parse("{source}",
+				NewSexprVender([]Value{args[0]}))
+			if err != nil {
+				return nil, err
+			}
+
+			return lib.Compile(true)
 		},
 	},
 }

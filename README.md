@@ -235,7 +235,7 @@ Any
        - [ ] close-output-port
        - [ ] read-char
        - [ ] peek-char
-       - [ ] read
+       - [x] read
        - [ ] write-char
    - [X] 9. File system `(rnrs files (6))`
    - [X] 10. Command-line access and exit values `(rnrs programs (6))`
