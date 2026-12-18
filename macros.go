@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -85,7 +85,7 @@ type SyntaxRule struct {
 }
 
 // Expand expands the syntax rule with the values from env.
-func (sr *SyntaxRule) Expand(env *EvalEnv) (Value, error) {
+func (sr *SyntaxRule) Expand(env *MacroEnv) (Value, error) {
 	// Expand all sub templates.
 	for _, tmpl := range sr.SubTemplates {
 		expanded, err := tmpl.Expand(env)
@@ -94,7 +94,7 @@ func (sr *SyntaxRule) Expand(env *EvalEnv) (Value, error) {
 		}
 		env.Set(tmpl.Name, expanded)
 	}
-	return Eval(sr.Template, env)
+	return env.Eval(sr.Template)
 }
 
 // SubTemplate implements a parenthized sub-template.
@@ -105,7 +105,7 @@ type SubTemplate struct {
 }
 
 // Expand expands the sub-template with the values from env.
-func (tmpl *SubTemplate) Expand(env *EvalEnv) (Value, error) {
+func (tmpl *SubTemplate) Expand(env *MacroEnv) (Value, error) {
 	vars := make(map[string][]Pair)
 	length := -1
 
@@ -129,11 +129,11 @@ func (tmpl *SubTemplate) Expand(env *EvalEnv) (Value, error) {
 	// Expand template for all values.
 	var result ListBuilder
 	for i := 0; i < length; i++ {
-		e := NewEvalEnv(nil)
+		e := NewMacroEnv(nil)
 		for k := range tmpl.Variables {
 			e.Set(k, vars[k][i].Car())
 		}
-		expanded, err := Eval(tmpl.Template, e)
+		expanded, err := e.Eval(tmpl.Template)
 		if err != nil {
 			return nil, err
 		}
@@ -144,7 +144,7 @@ func (tmpl *SubTemplate) Expand(env *EvalEnv) (Value, error) {
 }
 
 // Match matches the macro with the value.
-func (macro *Macro) Match(v Value) (*SyntaxRule, *EvalEnv) {
+func (macro *Macro) Match(v Value) (*SyntaxRule, *MacroEnv) {
 	var pair Pair
 	locator, ok := v.(Locator)
 	if ok {
@@ -555,7 +555,7 @@ func (macro *Macro) uq(v *Symbol, nesting int, splicing bool) Value {
 // MacroPattern implements macro patterns.
 type MacroPattern interface {
 	fmt.Stringer
-	Match(tmpl []Pair) ([]Pair, *EvalEnv, bool)
+	Match(tmpl []Pair) ([]Pair, *MacroEnv, bool)
 }
 
 var (
@@ -572,7 +572,7 @@ var (
 type MacroPatternID string
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternID) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternID) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	sym, ok := tmpl[0].Car().(*Symbol)
 	if !ok || sym.Name != string(p) {
 		return tmpl, nil, false
@@ -589,11 +589,11 @@ func (p MacroPatternID) String() string {
 type MacroPatternVar string
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternVar) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternVar) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	if len(tmpl) == 0 {
 		return tmpl, nil, false
 	}
-	env := NewEvalEnv(nil)
+	env := NewMacroEnv(nil)
 	env.Set(string(p), tmpl[0].Car())
 
 	return tmpl[1:], env, true
@@ -609,7 +609,7 @@ type MacroPatternConst struct {
 }
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternConst) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternConst) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	if !Equal(p.v, tmpl[0].Car()) {
 		return tmpl, nil, false
 	}
@@ -624,7 +624,7 @@ func (p MacroPatternConst) String() string {
 type MacroPatternAny string
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternAny) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternAny) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	return tmpl[1:], nil, true
 }
 
@@ -636,7 +636,7 @@ func (p MacroPatternAny) String() string {
 type MacroPatternEllipsis string
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternEllipsis) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternEllipsis) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	sym, ok := tmpl[0].Car().(*Symbol)
 	if !ok || sym.Name != "..." {
 		return tmpl, nil, false
@@ -654,7 +654,7 @@ type MacroPatternParen struct {
 }
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternParen) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternParen) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	if len(tmpl) == 0 {
 		return tmpl, nil, false
 	}
@@ -673,8 +673,8 @@ func (p MacroPatternParen) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
 	return tmpl[1:], env, true
 }
 
-func (p MacroPatternParen) match(env *EvalEnv, pattern []MacroPattern,
-	tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternParen) match(env *MacroEnv, pattern []MacroPattern,
+	tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 
 	if len(pattern) == 0 {
 		return tmpl, env, len(tmpl) == 0
@@ -689,7 +689,7 @@ func (p MacroPatternParen) match(env *EvalEnv, pattern []MacroPattern,
 		return tmpl, nil, false
 	}
 
-	var e *EvalEnv
+	var e *MacroEnv
 
 	tmpl, e, ok = pattern[0].Match(tmpl)
 	if !ok {
@@ -711,8 +711,8 @@ func (p MacroPatternParen) match(env *EvalEnv, pattern []MacroPattern,
 	return p.match(env, pattern[1:], tmpl)
 }
 
-func (p MacroPatternParen) matchMany(env *EvalEnv, many MacroPattern,
-	pattern []MacroPattern, tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternParen) matchMany(env *MacroEnv, many MacroPattern,
+	pattern []MacroPattern, tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 
 	var ok bool
 	t := tmpl
@@ -731,7 +731,7 @@ func (p MacroPatternParen) matchMany(env *EvalEnv, many MacroPattern,
 		t, env, ok = p.match(env, pattern, t)
 		if ok {
 			if env == nil {
-				env = NewEvalEnv(nil)
+				env = NewMacroEnv(nil)
 			}
 
 			switch v := many.(type) {
@@ -760,7 +760,7 @@ func (p MacroPatternParen) matchMany(env *EvalEnv, many MacroPattern,
 		}
 
 		// Try one more match of `many'.
-		var e *EvalEnv
+		var e *MacroEnv
 		t, e, ok = many.Match(t)
 		if !ok {
 			break
@@ -779,7 +779,7 @@ func (p MacroPatternParen) matchMany(env *EvalEnv, many MacroPattern,
 	return t, nil, len(pattern) == 0 && len(tmpl) == 0
 }
 
-func (p MacroPatternParen) collectVars(env *EvalEnv) {
+func (p MacroPatternParen) collectVars(env *MacroEnv) {
 	for _, item := range p.items {
 		switch v := item.(type) {
 		case MacroPatternVar:
@@ -812,7 +812,7 @@ type MacroPatternMany struct {
 }
 
 // Match implements MacroPattern.Match.
-func (p MacroPatternMany) Match(tmpl []Pair) ([]Pair, *EvalEnv, bool) {
+func (p MacroPatternMany) Match(tmpl []Pair) ([]Pair, *MacroEnv, bool) {
 	return tmpl[1:], nil, true
 }
 

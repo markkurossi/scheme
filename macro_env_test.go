@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -66,7 +66,7 @@ var evalTests = []struct {
 	},
 }
 
-func TestEval(t *testing.T) {
+func TestMacroEval(t *testing.T) {
 	for idx, test := range evalTests {
 		if idx != 9 {
 			continue
@@ -82,12 +82,12 @@ func TestEval(t *testing.T) {
 			t.Errorf("test-%d: output: %v", idx, err)
 			continue
 		}
-		env := NewEvalEnv(nil)
+		env := NewMacroEnv(nil)
 
 		env.Set("items", List(Int(1), Int(2), Int(3)))
 		env.Set("x", Int(42))
 
-		result, err := Eval(i, env)
+		result, err := env.Eval(i)
 		if err != nil {
 			t.Errorf("test-%d: eval: %v", idx, err)
 			continue
