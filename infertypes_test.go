@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -16,7 +16,7 @@ import (
 
 func TestInferTypes(t *testing.T) {
 	scm := newTestScheme(t)
-	inferer := NewInferer(scm, nil)
+	inferer := NewInferer(scm, scm.interactionEnv, nil)
 	env := inferer.NewEnv()
 
 	ast := &ASTConstant{}

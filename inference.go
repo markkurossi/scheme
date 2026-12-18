@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -28,6 +28,7 @@ func errf(ast AST, format string, a ...interface{}) error {
 // Inferer implements type inference.
 type Inferer struct {
 	scm      *Scheme
+	env      *EvalEnv
 	defines  []AST
 	nesting  int
 	calls    map[AST]*InferTypes
@@ -35,9 +36,10 @@ type Inferer struct {
 }
 
 // NewInferer creates a new type inferer.
-func NewInferer(scm *Scheme, toplevel []AST) *Inferer {
+func NewInferer(scm *Scheme, env *EvalEnv, toplevel []AST) *Inferer {
 	inferer := &Inferer{
 		scm:      scm,
+		env:      env,
 		calls:    make(map[AST]*InferTypes),
 		inferred: make(Inferred),
 	}
@@ -607,7 +609,7 @@ func (env *InferEnv) Get(name string) (*types.Type, bool) {
 		}
 		return env.resolve(binding.ast)
 	}
-	t := env.inferer.scm.Intern(name).GlobalType
+	t := env.inferer.env.Intern(name).GlobalType
 	if !t.IsA(types.Unspecified) {
 		return t, true
 	}
@@ -886,7 +888,7 @@ func (ast *ASTDefine) Infer(env *InferEnv) (*InferBranch, *InferTypes, error) {
 	}
 
 	// Check the current type of the name.
-	sym := env.inferer.scm.Intern(ast.Name.Name)
+	sym := env.inferer.env.Intern(ast.Name.Name)
 	if !sym.GlobalType.IsA(types.Unspecified) &&
 		!sym.GlobalType.IsA(ast.valueType()) {
 		return nil, nil, errf(ast, "redefining symbol '%s'", ast.Name)
@@ -953,7 +955,7 @@ func (ast *ASTSet) Infer(env *InferEnv) (*InferBranch, *InferTypes, error) {
 	}
 
 	// Check the current type of the name.
-	sym := env.inferer.scm.Intern(ast.Name)
+	sym := env.inferer.env.Intern(ast.Name)
 	if sym.GlobalType.IsA(types.Unspecified) {
 		return nil, nil, errf(ast, "setting undefined symbol '%s'", ast.Name)
 	}
@@ -1685,7 +1687,7 @@ func (ast *ASTLambda) Infer(env *InferEnv) (*InferBranch, *InferTypes, error) {
 	ast.Inferred(env)
 
 	if ast.Define {
-		sym := env.inferer.scm.Intern(ast.Name.Name)
+		sym := env.inferer.env.Intern(ast.Name.Name)
 		if !sym.GlobalType.IsA(types.Unspecified) {
 			return nil, nil, errf(ast, "redefining symbol '%s'", ast.Name)
 		}

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -9,9 +9,7 @@
 package scheme
 
 import (
-	"fmt"
 	"os"
-	"strings"
 
 	"github.com/markkurossi/scheme/types"
 )
@@ -57,38 +55,6 @@ var rnrsProgramsBuiltins = []Builtin{
 			}
 			os.Exit(code)
 			return nil, nil
-		},
-	},
-	{
-		Name:   "getenv",
-		Args:   []string{"name<string>"},
-		Return: types.Any,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			name, ok := args[0].(String)
-			if !ok {
-				return nil, fmt.Errorf("invalid variable name: %v", args[0])
-			}
-			val, found := os.LookupEnv(string(name))
-			if !found {
-				return Boolean(false), nil
-			}
-			return String(val), nil
-		},
-	},
-	{
-		Name:   "env->alist",
-		Return: types.Pair,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			var result Value
-			for _, item := range os.Environ() {
-				idx := strings.IndexByte(item, '=')
-				if idx >= 0 {
-					result = NewPair(
-						NewPair(String(item[:idx]), String(item[idx+1:])),
-						result)
-				}
-			}
-			return result, nil
 		},
 	},
 }

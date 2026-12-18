@@ -50,6 +50,7 @@ func (p *Parser) Parse(source string, sexpr SexprSource) (*Library, error) {
 
 	library := &Library{
 		scm:      p.scm,
+		env:      p.env,
 		Source:   source,
 		Body:     &ASTSequence{},
 		exported: make(map[string]*export),
@@ -149,7 +150,7 @@ func (p *Parser) Parse(source string, sexpr SexprSource) (*Library, error) {
 		}
 		sort.Strings(exports)
 		for i := len(exports) - 1; i >= 0; i-- {
-			library.Exports = NewPair(p.scm.Intern(exports[i]), library.Exports)
+			library.Exports = NewPair(p.env.Intern(exports[i]), library.Exports)
 		}
 	}
 
@@ -322,7 +323,7 @@ func (p *Parser) parseValue(env *Env, loc Locator, value Value,
 		var sym *Symbol
 		binding, ok := env.Lookup(v.Name)
 		if !ok {
-			sym = p.scm.Intern(v.Name)
+			sym = p.env.Intern(v.Name)
 		}
 		return &ASTSymbol{
 			From:    loc,

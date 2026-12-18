@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -150,7 +150,7 @@ func (ast *ASTSet) Bytecode(lib *Library) error {
 		lib.setBinding(ast.From, ast.Binding)
 	} else {
 		instr := lib.addInstr(ast.From, OpGlobalSet, nil, 0)
-		instr.Sym = lib.scm.Intern(ast.Name)
+		instr.Sym = lib.env.Intern(ast.Name)
 	}
 
 	return nil
@@ -574,7 +574,7 @@ func (ast *ASTSymbol) Bytecode(lib *Library) error {
 		}
 	} else {
 		instr := lib.addInstr(ast.From, OpGlobal, nil, 0)
-		instr.Sym = lib.scm.Intern(ast.Name)
+		instr.Sym = lib.env.Intern(ast.Name)
 	}
 	return nil
 }
@@ -754,7 +754,7 @@ func (ast *ASTCase) Bytecode(lib *Library) error {
 				from := choice.DatumLocs[idx]
 
 				instr := lib.addInstr(from, OpGlobal, nil, 0)
-				instr.Sym = lib.scm.Intern("eqv?")
+				instr.Sym = lib.env.Intern("eqv?")
 
 				lib.addInstr(from, OpPushF, nil, 0)
 
@@ -908,7 +908,7 @@ func (lib *Library) define(loc Locator, name *Symbol, flags Flags) error {
 	}
 
 	instr := lib.addInstr(loc, OpDefine, nil, int(flags))
-	instr.Sym = lib.scm.Intern(name.Name)
+	instr.Sym = lib.env.Intern(name.Name)
 
 	return nil
 }

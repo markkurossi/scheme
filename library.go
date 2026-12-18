@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -18,6 +18,7 @@ import (
 // Library implements a Scheme compilation unit.
 type Library struct {
 	scm       *Scheme
+	env       *EvalEnv
 	Source    string
 	Name      Value
 	Body      *ASTSequence
@@ -177,7 +178,7 @@ func (lib *Library) Compile(typeInfer bool) (Value, error) {
 	var err error
 
 	if typeInfer {
-		inferer := NewInferer(lib.scm, lib.Body.Items)
+		inferer := NewInferer(lib.scm, lib.env, lib.Body.Items)
 		_, err = inferer.Infer(lib.Body)
 		if err != nil {
 			return nil, err

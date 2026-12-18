@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2023-2025 Markku Rossi
+;;; Copyright (c) 2023-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -73,17 +73,17 @@
 
 (define scheme::libraries
   '(
-    ((rnrs base) (6) initialized)
-    ((rnrs eval) (6) initialized)
-    ((rnrs files) (6) initialized)
-    ((rnrs io simple) (6) initialized)
-    ((rnrs io ports) (6) initialized)
-    ((rnrs programs) (6) initialized)
-    ((rnrs mutable-pairs) (6) initialized)
-    ((rnrs mutable-strings) (6) initialized)
-    ((rnrs control) (6) initialized)
-    ((rnrs exceptions) (6) initialized)
-    ((srfi 28) (2002 6 25) initialized)
+    ((rnrs base) (6)            () initialized)
+    ((rnrs eval) (6)            () initialized)
+    ((rnrs files) (6)           () initialized)
+    ((rnrs io simple) (6)       () initialized)
+    ((rnrs io ports) (6)        () initialized)
+    ((rnrs programs) (6)        () initialized)
+    ((rnrs mutable-pairs) (6)   () initialized)
+    ((rnrs mutable-strings) (6) () initialized)
+    ((rnrs control) (6)         () initialized)
+    ((rnrs exceptions) (6)      () initialized)
+    ((srfi 28) (2002 6 25)      () initialized)
     ))
 
 (define (scheme::init-library library init-self)
@@ -109,11 +109,11 @@
                  (else '())))))
 
            (lib-version (lambda (v) (cadr v)))
-           (lib-status (lambda (v) (caddr v)))
+           (lib-status  (lambda (v) (cadddr v)))
 
            (set-lib-status!
             (lambda (lib status)
-              (set-car! (cddr lib) status)))
+              (set-car! (cdddr lib) status)))
 
            (assoc
             (lambda (obj alist)
@@ -163,6 +163,10 @@
                 (begin
                   (display " import ")
                   (display lib-imports)))
+            (if (not (null? lib-exports))
+                (begin
+                  (display " exports ")
+                  (display lib-exports)))
             (newline)))
 
       (if (pair? this)
@@ -172,7 +176,7 @@
 
           ;; Library not seen before. Initialize it now.
           (begin
-            (set! this (list lib-name lib-version 'initializing))
+            (set! this (list lib-name lib-version lib-exports 'initializing))
             (if (not (main? lib-name))
                 (set! scheme::libraries (cons this scheme::libraries)))
 

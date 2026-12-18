@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025, 2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -165,7 +165,7 @@ func TestInference(t *testing.T) {
 		if !ok {
 			t.Fatalf("%s: invalid library: %v", name, library)
 		}
-		inferer := NewInferer(scm, lib.Body.Items)
+		inferer := NewInferer(scm, scm.interactionEnv, lib.Body.Items)
 		typ, err := inferer.Infer(lib.Body)
 		if err != nil {
 			t.Logf("%s: infer error in:", name)

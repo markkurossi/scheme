@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -226,6 +226,18 @@ func (t *Token) String() string {
 	}
 }
 
+// Comment describes a comment.
+type Comment struct {
+	Start Point
+	End   Point
+	Lines []string
+}
+
+// Empty tests if the comment is empty.
+func (c Comment) Empty() bool {
+	return len(c.Lines) == 0
+}
+
 // Lexer implement lexical analyser.
 type Lexer struct {
 	in          *bufio.Reader
@@ -237,6 +249,7 @@ type Lexer struct {
 	unreadSize  int
 	unreadPoint Point
 	history     map[int][]rune
+	lastComment Comment
 }
 
 // NewLexer creates a new lexer for the input.
@@ -307,7 +320,7 @@ func (l *Lexer) FlushEOL() error {
 	}
 }
 
-// Get gest the next token.
+// Get get the next token.
 func (l *Lexer) Get() (*Token, error) {
 	if l.ungot != nil {
 		token := l.ungot
@@ -326,10 +339,22 @@ func (l *Lexer) Get() (*Token, error) {
 		}
 		switch r {
 		case ';':
-			err = l.FlushEOL()
-			if err != nil {
-				return nil, err
+			var comment []rune
+			start := l.point
+			for {
+				r, _, err := l.ReadRune()
+				if err != nil {
+					if err != io.EOF {
+						return nil, err
+					}
+					break
+				}
+				if r == '\n' {
+					break
+				}
+				comment = append(comment, r)
 			}
+			l.commentLine(comment, start)
 
 		case '(', ')', '[', ']', '`':
 			return l.Token(TokenType(r)), nil
@@ -574,6 +599,39 @@ func (l *Lexer) Get() (*Token, error) {
 			}
 			return nil, l.errf("unexpected character: %c", r)
 		}
+	}
+}
+
+func (l *Lexer) commentLine(comment []rune, loc Point) {
+	for len(comment) > 0 {
+		if comment[0] == ';' || unicode.IsSpace(comment[0]) {
+			comment = comment[1:]
+		} else {
+			break
+		}
+	}
+	for len(comment) > 0 {
+		last := len(comment) - 1
+		if unicode.IsSpace(comment[last]) {
+			comment = comment[:last]
+		} else {
+			break
+		}
+	}
+	if len(comment) == 0 {
+		return
+	}
+	line := string(comment)
+
+	if l.lastComment.Empty() || l.lastComment.End.Line+1 != loc.Line {
+		l.lastComment = Comment{
+			Start: loc,
+			End:   loc,
+			Lines: []string{line},
+		}
+	} else {
+		l.lastComment.End = loc
+		l.lastComment.Lines = append(l.lastComment.Lines, line)
 	}
 }
 

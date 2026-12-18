@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -282,6 +282,7 @@ type Builtin struct {
 	Name        string
 	Aliases     []string
 	Permissions Permissions
+	Description string
 	Args        []string
 	Return      *types.Type
 	Flags       Flags

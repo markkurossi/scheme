@@ -11,13 +11,11 @@ import (
 	"embed"
 	"fmt"
 	"io"
-	"math"
 	"os"
 	"path"
 	"strings"
 
 	"github.com/markkurossi/scheme/pp"
-	"github.com/markkurossi/scheme/types"
 )
 
 // runtime holds runtime functions defined in Scheme.
@@ -143,40 +141,39 @@ func New() (*Scheme, error) {
 // NewWithParams creates a new Scheme interpreter with the parameters.
 func NewWithParams(params Params) (*Scheme, error) {
 	scm := &Scheme{
-		Params: params,
-		Stdin:  NewPort("stdin", os.Stdin),
-		Stdout: NewPort("stdout", os.Stdout),
-		Stderr: NewPort("stderr", os.Stderr),
-		stack:  make([]Value, 4096), // XXX initial stack depth
-		interactionEnv: &EvalEnv{
-			macros:  make(map[string]*Macro),
-			symbols: make(map[string]*Symbol),
-		},
+		Params:         params,
+		Stdin:          NewPort("stdin", os.Stdin),
+		Stdout:         NewPort("stdout", os.Stdout),
+		Stderr:         NewPort("stderr", os.Stderr),
+		stack:          make([]Value, 4096), // XXX initial stack depth
+		interactionEnv: NewEvalEnv(),
 	}
 
-	scm.DefineBuiltins(booleanBuiltins)
-	scm.DefineBuiltins(characterBuiltins)
-	scm.DefineBuiltins(debugBuiltins)
-	scm.DefineBuiltins(listBuiltins)
-	scm.DefineBuiltins(numberBuiltins)
-	scm.DefineBuiltins(procedureBuiltins)
-	scm.DefineBuiltins(stringBuiltins)
-	scm.DefineBuiltins(symbolBuiltins)
-	scm.DefineBuiltins(vectorBuiltins)
-	scm.DefineBuiltins(loadBuiltins)
-	scm.DefineBuiltins(vmBuiltins)
+	scm.interactionEnv.DefineBuiltins(booleanBuiltins)
+	scm.interactionEnv.DefineBuiltins(characterBuiltins)
+	scm.interactionEnv.DefineBuiltins(debugBuiltins)
+	scm.interactionEnv.DefineBuiltins(listBuiltins)
+	scm.interactionEnv.DefineBuiltins(numberBuiltins)
+	scm.interactionEnv.DefineBuiltins(procedureBuiltins)
+	scm.interactionEnv.DefineBuiltins(stringBuiltins)
+	scm.interactionEnv.DefineBuiltins(symbolBuiltins)
+	scm.interactionEnv.DefineBuiltins(vectorBuiltins)
+	scm.interactionEnv.DefineBuiltins(loadBuiltins)
+	scm.interactionEnv.DefineBuiltins(vmBuiltins)
 
-	scm.DefineBuiltins(rnrsUnicodeBuiltins)
-	scm.DefineBuiltins(rnrsBytevectorBuiltins)
-	scm.DefineBuiltins(rnrsIOSimpleBuiltins)
-	scm.DefineBuiltins(rnrsIOPortsBuiltins)
-	scm.DefineBuiltins(rnrsFilesBuiltins)
-	scm.DefineBuiltins(rnrsMutablePairsBuiltins)
-	scm.DefineBuiltins(rnrsMutableStringsBuiltins)
-	scm.DefineBuiltins(rnrsProgramsBuiltins)
-	scm.DefineBuiltins(rnrsEvalBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsUnicodeBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsBytevectorBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsIOSimpleBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsIOPortsBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsFilesBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsMutablePairsBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsMutableStringsBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsProgramsBuiltins)
+	scm.interactionEnv.DefineBuiltins(rnrsEvalBuiltins)
+	scm.interactionEnv.DefineBuiltins(schemeEvalBuiltins)
 
-	scm.DefineBuiltins(srfi28Builtins)
+	scm.interactionEnv.DefineBuiltins(srfi28Builtins)
+	scm.interactionEnv.DefineBuiltins(srfi98Builtins)
 
 	if !scm.Params.NoRuntime {
 		err := scm.loadRuntime("runtime")
@@ -228,83 +225,6 @@ func (scm *Scheme) InteractionEnv() *EvalEnv {
 	return scm.interactionEnv
 }
 
-// DefineBuiltins defines the built-in functions, defined in the
-// argument array.
-func (scm *Scheme) DefineBuiltins(builtins []Builtin) {
-	for _, bi := range builtins {
-		scm.DefineBuiltin(bi)
-	}
-}
-
-// DefineBuiltin defines a built-in native function.
-func (scm *Scheme) DefineBuiltin(builtin Builtin) {
-
-	if builtin.Return == nil {
-		panic(fmt.Sprintf("builtin %v: no return type defined", builtin.Name))
-	}
-
-	var minArgs, maxArgs int
-	var usage []*TypedName
-	var rest bool
-
-	for _, arg := range builtin.Args {
-		typ, name, err := types.Parse(arg)
-		if err != nil {
-			fmt.Printf("- %v %v: %v\n", builtin.Name, builtin.Args, err)
-		}
-		usage = append(usage, &TypedName{
-			Name: name,
-			Type: typ,
-		})
-		maxArgs++
-		if typ.Kind == types.Fixed {
-			minArgs++
-		}
-		if typ.Kind == types.Rest {
-			rest = true
-		}
-	}
-	if rest {
-		maxArgs = math.MaxInt
-	}
-
-	args := Args{
-		Min:   minArgs,
-		Max:   maxArgs,
-		Fixed: usage,
-	}
-
-	lambda := &Lambda{
-		Impl: &LambdaImpl{
-			Name:         builtin.Name,
-			Permissions:  builtin.Permissions,
-			Args:         args,
-			Return:       builtin.Return,
-			Native:       builtin.Native,
-			Parametrizer: builtin.Parametrize,
-		},
-	}
-	sym := scm.Intern(builtin.Name)
-	sym.GlobalType = lambda.Type()
-	sym.Global = lambda
-	sym.Flags |= FlagDefined
-	sym.Flags |= builtin.Flags
-
-	for _, alias := range builtin.Aliases {
-		as := scm.Intern(alias)
-		as.GlobalType = sym.GlobalType
-		as.Global = &Lambda{
-			Impl: &LambdaImpl{
-				Name:   alias,
-				Args:   args,
-				Return: builtin.Return,
-				Native: builtin.Native,
-			},
-		}
-		as.Flags |= FlagDefined
-	}
-}
-
 // EvalFile evaluates the scheme file.
 func (scm *Scheme) EvalFile(file string) (Value, error) {
 	in, err := os.Open(file)
@@ -328,7 +248,7 @@ func (scm *Scheme) evalRuntime(source string, in io.Reader) (Value, error) {
 	if err != nil {
 		return nil, err
 	}
-	sym := scm.Intern("scheme::init-library")
+	sym := scm.interactionEnv.Intern("scheme::init-library")
 
 	return scm.Apply(sym.Global, []Value{library, Boolean(true)})
 }
@@ -363,7 +283,7 @@ func (scm *Scheme) Vet(source string, in io.Reader) error {
 	if err != nil {
 		return err
 	}
-	sym := scm.Intern("scheme::init-library")
+	sym := scm.interactionEnv.Intern("scheme::init-library")
 
 	_, err = scm.Apply(sym.Global, []Value{library, Boolean(false)})
 	if err != nil {
@@ -380,7 +300,7 @@ func (scm *Scheme) PrettyPrint(source string, in io.Reader,
 	if err != nil {
 		return err
 	}
-	sym := scm.Intern("scheme::init-library")
+	sym := scm.interactionEnv.Intern("scheme::init-library")
 
 	_, err = scm.Apply(sym.Global, []Value{library, Boolean(false)})
 	if err != nil {
@@ -410,7 +330,7 @@ func (scm *Scheme) Global(name string) (Value, error) {
 // an error if the symbols was defined to be a FlagFinal. The symbol
 // will became defined if it was undefined before the call.
 func (scm *Scheme) SetGlobal(name string, value Value) error {
-	id := scm.Intern(name)
+	id := scm.interactionEnv.Intern(name)
 	if id.Flags&FlagConst != 0 {
 		return fmt.Errorf("can't reset final symbol '%s'", name)
 	}

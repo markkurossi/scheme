@@ -1067,19 +1067,6 @@ func (scm *Scheme) StackTrace() []StackFrame {
 	return result
 }
 
-// Intern interns the name and returns the interned symbol.
-func (scm *Scheme) Intern(name string) *Symbol {
-	id, ok := scm.interactionEnv.symbols[name]
-	if !ok {
-		id = &Symbol{
-			Name:       name,
-			GlobalType: types.Unspecified,
-		}
-		scm.interactionEnv.symbols[name] = id
-	}
-	return id
-}
-
 func (scm *Scheme) popFrame() bool {
 	frame := scm.stack[scm.fp].(*Frame)
 
