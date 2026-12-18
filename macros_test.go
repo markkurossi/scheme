@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -98,7 +98,7 @@ func TestMacroPattern(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		parser := NewParser(nil)
+		parser := NewParser(nil, nil)
 
 		list, ok := ListPairs(v)
 		if !ok {

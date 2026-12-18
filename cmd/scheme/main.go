@@ -269,7 +269,7 @@ func bytecode(scm *scheme.Scheme, file string) error {
 	}
 	defer out.Close()
 
-	c := scheme.NewParser(scm)
+	c := scheme.NewParser(scm, scm.InteractionEnv())
 
 	library, err := c.Parse(file, scheme.NewSexprParser(file, in))
 	if err != nil {

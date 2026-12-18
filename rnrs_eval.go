@@ -7,24 +7,29 @@
 package scheme
 
 import (
+	"fmt"
+
 	"github.com/markkurossi/scheme/types"
 )
 
 var rnrsEvalBuiltins = []Builtin{
 	{
 		Name:   "interaction-environment",
-		Return: types.Pair,
+		Return: types.Env,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
-			return NewPair(scm.Intern("env"),
-				NewPair(scm.Intern("interaction"), nil)), nil
+			return scm.interactionEnv, nil
 		},
 	},
 	{
 		Name:   "scheme::eval",
-		Args:   []string{"obj", "obj"},
+		Args:   []string{"obj", "env"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
-			parser := NewParser(scm)
+			env, ok := args[1].(*EvalEnv)
+			if !ok {
+				return nil, fmt.Errorf("invalid environment: %v", args[1])
+			}
+			parser := NewParser(scm, env)
 			lib, err := parser.Parse("{source}",
 				NewSexprVender([]Value{args[0]}))
 			if err != nil {

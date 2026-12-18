@@ -96,7 +96,7 @@ func (scm *Scheme) LoadFile(file string) (Value, error) {
 
 // Load loads and compiles the input.
 func (scm *Scheme) Load(source string, in io.Reader) (Value, error) {
-	c := NewParser(scm)
+	c := NewParser(scm, scm.interactionEnv)
 
 	library, err := c.Parse(source, NewSexprParser(source, in))
 	if err != nil {

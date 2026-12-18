@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -39,6 +39,7 @@ const (
 	EnumVector
 	EnumTypeVar
 	EnumError
+	EnumEnv
 	EnumNone
 )
 
@@ -63,6 +64,7 @@ var enumNames = map[Enum]string{
 	EnumVector:         "vector",
 	EnumTypeVar:        "t",
 	EnumError:          "error",
+	EnumEnv:            "environment",
 	EnumNone:           "\u2205",
 }
 
@@ -82,7 +84,7 @@ func (e Enum) Super() Enum {
 
 	case EnumAny, EnumNil, EnumBoolean, EnumString, EnumCharacter, EnumSymbol,
 		EnumBytevector, EnumNumber, EnumPort, EnumEOF, EnumLambda, EnumPair,
-		EnumVector, EnumError, EnumNone:
+		EnumVector, EnumError, EnumEnv, EnumNone:
 		return EnumAny
 
 	case EnumExactInteger, EnumExactFloat:
@@ -292,6 +294,11 @@ func Parse(arg string) (*Type, string, error) {
 			Enum: EnumError,
 			Kind: kind,
 		}, name, nil
+	} else if typeName == "env" {
+		return &Type{
+			Enum: EnumEnv,
+			Kind: kind,
+		}, name, nil
 	} else if typeName == "none" || typeName == "\u2205" {
 		return &Type{
 			Enum: EnumNone,
@@ -469,6 +476,9 @@ var (
 	}
 	Error = &Type{
 		Enum: EnumError,
+	}
+	Env = &Type{
+		Enum: EnumEnv,
 	}
 	None = &Type{
 		Enum: EnumNone,

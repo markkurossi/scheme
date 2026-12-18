@@ -177,7 +177,7 @@ func (p *Parser) macroExpand(value Value) (Value, bool, error) {
 		case Pair:
 			sym, ok := v.Car().(*Symbol)
 			if ok {
-				macro, ok := p.scm.macros[sym.Name]
+				macro, ok := p.env.macros[sym.Name]
 				if ok {
 					rule, env := macro.Match(v)
 					if rule == nil {
@@ -204,12 +204,12 @@ func (p *Parser) macroExpand(value Value) (Value, bool, error) {
 					if err != nil {
 						return nil, false, v.Errorf("macro '%v': %v", sym, err)
 					}
-					_, ok = p.scm.macros[macro.Symbol.Name]
+					_, ok = p.env.macros[macro.Symbol.Name]
 					if ok {
 						return nil, false, list[1].Errorf("macro %v redefined",
 							macro.Symbol.Name)
 					}
-					p.scm.macros[macro.Symbol.Name] = macro
+					p.env.macros[macro.Symbol.Name] = macro
 					return nil, true, nil
 
 				default:

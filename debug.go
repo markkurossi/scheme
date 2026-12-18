@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -27,6 +27,9 @@ var debugBuiltins = []Builtin{
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			var flags int
 
+			// XXX env as an argument.
+			env := scm.interactionEnv
+
 			if len(args) == 0 {
 				flags = 0xffff
 			} else {
@@ -51,7 +54,7 @@ var debugBuiltins = []Builtin{
 				}
 			}
 			var names []string
-			for k, v := range scm.symbols {
+			for k, v := range env.symbols {
 				if v.Global != nil {
 					switch val := v.Global.(type) {
 					case *Lambda:
@@ -87,7 +90,7 @@ var debugBuiltins = []Builtin{
 				for i := 0; i+len(name) < max; i++ {
 					fmt.Print(" ")
 				}
-				fmt.Printf("%s : %s\n", name, scm.symbols[name].Global)
+				fmt.Printf("%s : %s\n", name, env.symbols[name].Global)
 			}
 			fmt.Printf("%d symbols matched\n", len(names))
 			return nil, nil

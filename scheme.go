@@ -33,16 +33,15 @@ type Scheme struct {
 	Stderr  *Port
 	Parsing bool
 
-	macros     map[string]*Macro
 	hasRuntime bool
 
-	nextTypeVar int
+	nextTypeVar    int
+	interactionEnv *EvalEnv
 
 	pc      int
 	sp      int
 	fp      int
 	stack   []Value
-	symbols map[string]*Symbol
 	frameFL *Frame
 }
 
@@ -144,13 +143,15 @@ func New() (*Scheme, error) {
 // NewWithParams creates a new Scheme interpreter with the parameters.
 func NewWithParams(params Params) (*Scheme, error) {
 	scm := &Scheme{
-		Params:  params,
-		Stdin:   NewPort("stdin", os.Stdin),
-		Stdout:  NewPort("stdout", os.Stdout),
-		Stderr:  NewPort("stderr", os.Stderr),
-		macros:  make(map[string]*Macro),
-		stack:   make([]Value, 4096), // XXX initial stack depth
-		symbols: make(map[string]*Symbol),
+		Params: params,
+		Stdin:  NewPort("stdin", os.Stdin),
+		Stdout: NewPort("stdout", os.Stdout),
+		Stderr: NewPort("stderr", os.Stderr),
+		stack:  make([]Value, 4096), // XXX initial stack depth
+		interactionEnv: &EvalEnv{
+			macros:  make(map[string]*Macro),
+			symbols: make(map[string]*Symbol),
+		},
 	}
 
 	scm.DefineBuiltins(booleanBuiltins)
@@ -220,6 +221,11 @@ func (scm *Scheme) loadRuntime(dir string) error {
 	scm.hasRuntime = true
 
 	return nil
+}
+
+// InteractionEnv returns the scheme's interaction environment.
+func (scm *Scheme) InteractionEnv() *EvalEnv {
+	return scm.interactionEnv
 }
 
 // DefineBuiltins defines the built-in functions, defined in the
@@ -393,7 +399,7 @@ func (scm *Scheme) PrettyPrint(source string, in io.Reader,
 
 // Global returns the global value of the symbol.
 func (scm *Scheme) Global(name string) (Value, error) {
-	id, ok := scm.symbols[name]
+	id, ok := scm.interactionEnv.symbols[name]
 	if !ok || id.Flags&FlagDefined == 0 {
 		return nil, fmt.Errorf("undefined symbol '%s'", name)
 	}

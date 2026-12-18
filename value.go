@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -30,6 +30,7 @@ var (
 	_ Value = Character('@')
 	_ Value = String("string")
 	_ Value = &Error{}
+	_ Value = &EvalEnv{}
 )
 
 // Value implements a Scheme value.

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -1069,13 +1069,13 @@ func (scm *Scheme) StackTrace() []StackFrame {
 
 // Intern interns the name and returns the interned symbol.
 func (scm *Scheme) Intern(name string) *Symbol {
-	id, ok := scm.symbols[name]
+	id, ok := scm.interactionEnv.symbols[name]
 	if !ok {
 		id = &Symbol{
 			Name:       name,
 			GlobalType: types.Unspecified,
 		}
-		scm.symbols[name] = id
+		scm.interactionEnv.symbols[name] = id
 	}
 	return id
 }

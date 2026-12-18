@@ -12,15 +12,15 @@ import (
 
 // MacroEnv implements environment for eval.
 type MacroEnv struct {
-	scm      *Scheme
+	env      *EvalEnv
 	bindings map[string]Value
 }
 
 // NewMacroEnv creates a new eval environment. The argument scm is
 // optional.
-func NewMacroEnv(scm *Scheme) *MacroEnv {
+func NewMacroEnv(env *EvalEnv) *MacroEnv {
 	return &MacroEnv{
-		scm:      scm,
+		env:      env,
 		bindings: make(map[string]Value),
 	}
 }
@@ -36,10 +36,10 @@ func (env *MacroEnv) Get(name string) (Value, bool) {
 	if ok {
 		return v, ok
 	}
-	if env.scm == nil {
+	if env.env == nil {
 		return nil, false
 	}
-	id, ok := env.scm.symbols[name]
+	id, ok := env.env.symbols[name]
 	if !ok {
 		return nil, false
 	}

@@ -18,6 +18,7 @@ import (
 // Parser implements the byte-code compiler.
 type Parser struct {
 	scm    *Scheme
+	env    *EvalEnv
 	source string
 }
 
@@ -27,9 +28,10 @@ type export struct {
 }
 
 // NewParser creates a new bytecode compiler.
-func NewParser(scm *Scheme) *Parser {
+func NewParser(scm *Scheme, env *EvalEnv) *Parser {
 	return &Parser{
 		scm: scm,
+		env: env,
 	}
 }
 
