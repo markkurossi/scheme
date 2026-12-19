@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime/pprof"
+	"sort"
 	"strings"
 
 	"github.com/markkurossi/scheme"
@@ -162,6 +163,13 @@ func main() {
 			}
 			return
 
+		case "scmdoc":
+			err = scmdoc(scm, flag.Args()[idx+1:])
+			if err != nil {
+				log.Fatal(err)
+			}
+			return
+
 		default:
 			// Process argument as scheme file.
 			if *bc {
@@ -248,6 +256,43 @@ scheme::test::runner
 
 	_, err = scm.Apply(lambda, args)
 	return err
+}
+
+func scmdoc(scm *scheme.Scheme, files []string) error {
+	for _, f := range files {
+		err := scmdocFile(scm, f)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func scmdocFile(scm *scheme.Scheme, file string) error {
+	f, err := os.Open(file)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	docs, err := scheme.ParseScmdoc(file, f)
+	if err != nil {
+		return err
+	}
+	var names []string
+	for name := range docs {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+
+	for i, name := range names {
+		doc := docs[name]
+		if i > 0 {
+			fmt.Println()
+		}
+		fmt.Printf("## %v %v\n\n%v\n", doc.Type, doc.Name, doc.Doc)
+	}
+	return nil
 }
 
 func bytecode(scm *scheme.Scheme, file string) error {

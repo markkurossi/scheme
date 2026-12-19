@@ -7,27 +7,617 @@
 ;;; Documentation for Scheme's builtin functions.
 ;;;
 
-;; Returns an association list describing the binding of symbol in the
-;; specified evaluation environment.
+;; Returns #t if obj is a Scheme number; otherwise returns #f.
+(define (number?))
+
+;; Returns #t if obj is a number that is mathematically an integer;
+;; otherwise returns #f. This includes exact and inexact
+;; integer-valued numbers.
+(define (integer?))
+
+;; Go Scheme extension. Returns #t if obj is represented by the
+;; implementation as a floating-point number; otherwise returns #f.
+(define (float?))
+
+;; Returns #t if z is an exact number, and #f if it is inexact.
+(define (exact?))
+
+;; Returns #t if z is an inexact number, and #f if it is exact.
+(define (inexact?))
+
+;; Numeric equality primitive. Returns #t when all supplied numbers
+;; are numerically equal; otherwise returns #f.
+(define (scheme::=))
+
+;; Numeric ordering primitive. Returns #t when its real-number
+;; arguments are in strictly increasing order; otherwise returns #f.
+(define (scheme::<))
+
+;; Numeric ordering primitive. Returns #t when its real-number
+;; arguments are in strictly decreasing order; otherwise returns #f.
+(define (scheme::>))
+
+;; Returns #t if z is numerically equal to zero; otherwise returns #f.
+(define (zero?))
+
+;; Returns #t if n is an odd integer; otherwise returns #f.
+(define (odd?))
+
+;; Returns #t if n is an even integer; otherwise returns #f.
+(define (even?))
+
+;; Returns the sum of its numeric arguments. With no arguments,
+;; returns the additive identity 0.
+(define (+))
+
+;; Numeric multiplication primitive. Returns the product of its
+;; numeric arguments. With no arguments, returns the multiplicative
+;; identity 1.
+(define (scheme::*))
+
+;; With one argument, returns its negation. With two or more
+;; arguments, subtracts each subsequent argument from the first.
+(define (-))
+
+;; Numeric division primitive. With one argument, returns its
+;; reciprocal; with multiple arguments, divides the first argument by
+;; each subsequent argument.
+(define (scheme::/))
+
+;; Returns the absolute value of the real number x.
+(define (abs))
+
+;; Go Scheme extension. Returns the modulo-style remainder of dividing
+;; the first integer argument by the second. See the implementation
+;; for its exact sign convention.
+(define (mod))
+
+;; Returns the principal square root of z.
+(define (sqrt))
+
+;; Returns z1 raised to the power z2.
+(define (expt))
+
+;; Returns a string containing an external representation of number
+;; z. The optional radix must be 2, 8, 10, or 16 and defaults to
+;; 10. An optional precision is supported for inexact complex numbers
+;; in base 10 and specifies the minimum mantissa precision.
+(define (number->string))
+
+;; Parses string as a number and returns the resulting number, or #f
+;; if the string is not a valid numeric representation. An optional
+;; radix supplies the default base.
+(define (string->number))
+
+;; Go Scheme extension. Converts number to the implementation
+;; floating-point representation.
+(define (number->float))
+
+;; Go Scheme extension. Converts number to an integer according to the
+;; implementation conversion rules.
+(define (number->integer))
+
+;; Returns the remainder of dividing integer n1 by integer n2. The
+;; result has the sign of the dividend (or is zero).
+(define (remainder))
+
+;; Returns #t if obj is #f; returns #f for every other Scheme value.
+(define (not))
+
+;; Returns #t if obj is either #t or #f; otherwise returns #f.
+(define (boolean?))
+
+;; Boolean comparison primitive. Returns #t if all supplied arguments
+;; are booleans with the same value; otherwise returns #f.
+(define (scheme::boolean=?))
+
+;; Returns #t if obj1 and obj2 are equivalent according to Scheme eqv?
+;; semantics; otherwise returns #f.
+(define (eqv?))
+
+;; Returns #t if obj1 and obj2 are identical according to Scheme eq?
+;; semantics; otherwise returns #f.
+(define (eq?))
+
+;; Returns #t if obj1 and obj2 have structurally equivalent contents;
+;; otherwise returns #f. The comparison recursively examines compound
+;; data such as pairs, vectors, and strings.
+(define (equal?))
+
+;; Returns #t if obj is a character; otherwise returns #f.
+(define (char?))
+
+;; Returns the exact integer corresponding to character ch (its
+;; Unicode scalar value).
+(define (char->integer))
+
+;; Returns the character whose Unicode scalar value is n. Raises an
+;; exception if n is not a valid Unicode scalar value.
+(define (integer->char))
+
+;; Character comparison primitive. Returns #t if all supplied
+;; characters are equal; otherwise returns #f.
+(define (scheme::char=?))
+
+;; Character comparison primitive. Returns #t if the supplied
+;; characters are in strictly increasing code-point order; otherwise
+;; returns #f.
+(define (scheme::char<?))
+
+;; Character comparison primitive. Returns #t if the supplied
+;; characters are in strictly decreasing code-point order; otherwise
+;; returns #f.
+(define (scheme::char>?))
+
+;; Go Scheme debugging extension. Prints the current evaluation
+;; environment and its bindings.
+(define (print-env))
+
+;; Go Scheme debugging extension. Displays the virtual-machine
+;; instructions for a compiled procedure or code object.
+(define (disassemble))
+
+;; Go Scheme introspection extension. Reports the implementation type
+;; of obj. The result representation is implementation-defined.
+(define (type))
+
+;; Go Scheme debugging extension. Prints the current virtual-machine
+;; stack for diagnostic purposes.
+(define (print-stack))
+
+;; Returns #t if obj is a pair; otherwise returns #f.
+(define (pair?))
+
+;; Returns a newly allocated pair whose car is obj1 and whose cdr is
+;; obj2.
+(define (cons))
+
+;; Returns the car field (first component) of pair.
+(define (car))
+
+;; Returns the cdr field (second component) of pair.
+(define (cdr))
+
+;; Returns #t if obj is the empty list; otherwise returns #f.
+(define (null?))
+
+;; Go Scheme implementation procedure. Loads and evaluates Scheme
+;; source from the file or source designator accepted by this
+;; implementation.
+(define (scheme::load))
+
+;; Go Scheme debugging extension. Produces a stack trace for the
+;; current or most recently reported execution.
+(define (scheme::stack-trace))
+
+;; Go Scheme implementation procedure. Compiles a Scheme expression or
+;; source form into executable virtual-machine code.
+(define (scheme::compile))
+
+;; Returns #t if obj is a procedure; otherwise returns #f.
+(define (procedure?))
+
+;; Returns #t if obj is a bytevector; otherwise returns #f.
+(define (bytevector?))
+
+;; Returns a newly allocated bytevector of length k. If fill is
+;; supplied, it initializes every element to fill; otherwise the
+;; initial contents are unspecified.
+(define (make-bytevector))
+
+;; Returns the number of octets in bytevector bv.
+(define (bytevector-length))
+
+;; Returns #t if bytevectors are equal in length and contain the same
+;; octets in the same order; otherwise returns #f.
+(define (bytevector=?))
+
+;; Stores octet fill in every element of bytevector bv. Returns an
+;; unspecified value.
+(define (bytevector-fill!))
+
+;; Copies a range of octets from source bytevector into target
+;; bytevector at the specified destination position. The source and
+;; destination ranges must be valid.
+(define (bytevector-copy!))
+
+;; Returns a newly allocated bytevector containing a copy of the
+;; specified bytevector or selected range.
+(define (bytevector-copy!))
+
+;; Returns the unsigned octet at index k of bytevector bv, as an exact
+;; integer from 0 through 255.
+(define (bytevector-u8-ref))
+
+;; Returns the signed 8-bit value at index k of bytevector bv, as an
+;; exact integer from -128 through 127.
+(define (bytevector-s8-ref))
+
+;; Returns a bytevector containing the octets in list. Every element
+;; must be an exact integer in the range 0 through 255.
+(define (u8-list->bytevector))
+
+;; Returns the environment used for interactive top-level evaluation.
+(define (interaction-environment))
+
+;; Go Scheme implementation primitive underlying environment
+;; construction. Constructs an evaluation environment from the
+;; supplied import sets.
+(define (scheme::environment))
+
+;; Go Scheme implementation procedure. Installs the implementation
+;; built-in bindings into an evaluation environment.
+(define (scheme::import-builtins))
+
+;; Go Scheme implementation primitive underlying eval. Evaluates a
+;; Scheme expression datum in the supplied evaluation environment and
+;; returns its result.
+(define (scheme::eval))
+
+;; Tests whether obj is an evaluation environment created by the
+;; environment procedure. Returns #t if it is an environment, and #f
+;; otherwise.
+(define (environment? obj))
+
+;; Returns a list of symbols naming the bindings visible in evaluation
+;; environment env. This is an implementation-provided introspection
+;; facility; R6RS does not standardize environment enumeration.
+(define (environment-symbols env))
+
+;; Defines or installs a top-level binding for symbol with value obj
+;; in evaluation environment env. If env is omitted, the interaction
+;; environment is used.
+(define (define-top-level-value symbol obj [env]))
+
+;; Sets the value of an existing top-level binding in the selected or
+;; current interaction environment. The binding must exist and be
+;; mutable.
+(define (set-top-level-value!))
+
+;; Returns the value of the named top-level binding in the selected or
+;; current interaction environment.
+(define (top-level-value))
+
+;; Returns an association list describing the binding of symbol in env.
 ;;
 ;;   - symbol must be a symbol.
-;;   - environment must be an evaluation environment. If omitted, the
-;;     current interaction environment is used.
-;;   - Returns #f if the symbol is not bound in the environment.
-;;   - Does not evaluate the binding or invoke procedures.
+;;   - env must be an evaluation environment. If omitted, the current
+;;     interaction environment is used.
+;;   - Returns #f if symbol is not bound in env.
+;;   - Does not evaluate the binding or invoke a procedure.
 ;;
-;; The function returns An association list containing the following
-;; fields. The returned field value is #f if the field is not
-;; available:
-;;
-;;   Field	Type	Description
-;;   -----------------------------------------------------------------------
-;;   name	symbol	Identifier name
-;;
-;;   kind	symbol	Binding kind: procedure, syntax, variable,
-;;			parameter, or constant
-;;   doc	string	Documentation comment associated with the definition
-;;   signature	string	Human-readable calling convention or syntax form
-;;   library	string	Originating library, if known
-;;   mutable?	boolean	Whether the binding can be modified
+;; The association list contains available metadata fields: name,
+;; kind, doc, signature, library, and mutable?. A field is #f when its
+;; value is not available. The kind field identifies the binding
+;; category; doc contains its documentation comment; signature
+;; describes its calling convention or syntax; library identifies its
+;; originating library; and mutable? indicates whether the binding can
+;; be assigned.
 (define (symbol-info symbol [env]))
+
+;; Returns #t if the path names an existing file-system entry;
+;; otherwise returns #f.
+(define (file-exists?))
+
+;; Go Scheme file-system extension. Returns #t if path names a
+;; directory; otherwise returns #f.
+(define (file-directory?))
+
+;; Go Scheme file-system extension. Returns #t if path names a regular
+;; file; otherwise returns #f.
+(define (file-regular?))
+
+;; Go Scheme file-system extension. Returns #t if path names a
+;; symbolic link; otherwise returns #f.
+(define (file-symbolic-link?))
+
+;; Deletes the file named by filename. Raises an exception if the file
+;; cannot be deleted.
+(define (delete-file))
+
+;; Go Scheme file-system extension. Returns the current working
+;; directory as a string.
+(define (current-directory))
+
+;; Go Scheme file-system extension. Returns a list of names of entries
+;; in the directory named by path.
+(define (directory-list))
+
+;; Returns an input port that reads characters from string str.
+(define (open-string-input-port))
+
+;; Reads and returns the next line from input port, excluding the
+;; linefeed character. If end of file occurs after some characters
+;; have been read, those characters are returned; if no characters
+;; remain, returns the end-of-file object.
+(define (get-line))
+
+;; Reads and returns the next Scheme datum from input port. Returns
+;; the end-of-file object when no datum remains.
+(define (get-datum))
+
+;; Returns the end-of-file object.
+(define (eof-object))
+
+;; Returns #t if obj is the end-of-file object; otherwise returns #f.
+(define (eof-object?))
+
+;; Returns #t if obj is an input port; otherwise returns #f.
+(define (input-port?))
+
+;; Returns #t if obj is an output port; otherwise returns #f.
+(define (output-port?))
+
+;; Returns the current default input port.
+(define (current-input-port))
+
+;; Returns the current default output port.
+(define (current-output-port))
+
+;; Returns the current default error-output port.
+(define (current-error-port))
+
+;; Opens filename for textual input and returns an input port. Raises
+;; an I/O exception if the file cannot be opened.
+(define (open-input-file))
+
+;; Closes input port and releases its associated resources. The port
+;; must not be used for further input.
+(define (close-input-port))
+
+;; Reads one datum from the specified input port, or from the current
+;; input port if omitted. Returns the end-of-file object at end of
+;; input.
+(define (read))
+
+;; Writes a newline character to the specified output port, or the
+;; current output port if omitted.
+(define (newline))
+
+;; Writes a human-oriented representation of obj to the specified
+;; output port, or the current output port if omitted. Strings and
+;; characters are written without surrounding quotation or character
+;; syntax.
+(define (display))
+
+;; Writes the external representation of obj to the specified output
+;; port, or the current output port if omitted, so that the
+;; representation can generally be read back as a datum.
+(define (write))
+
+;; Go Scheme source-location extension. Associates filename with port
+;; for use in source locations and diagnostic messages.
+(define (set-port-filename!))
+
+;; Go Scheme source-location extension. Returns the filename
+;; associated with port, or #f if the port has no associated filename.
+(define (port-filename))
+
+;; Stores obj in the car field of mutable pair pair. Returns an
+;; unspecified value.
+(define (set-car!))
+
+;; Stores obj in the cdr field of mutable pair pair. Returns an
+;; unspecified value.
+(define (set-cdr!))
+
+;; Stores char at index k of mutable string string. Returns an
+;; unspecified value.
+(define (string-set!))
+
+;; Returns the command-line arguments as a list of strings, including
+;; the program name as the first element.
+(define (command-line))
+
+;; Terminates the running Scheme program or process. An optional
+;; status value specifies the exit status.
+(define (exit))
+
+;; Returns the Unicode uppercase mapping of character ch.
+(define (char-upcase))
+
+;; Returns the Unicode lowercase mapping of character ch.
+(define (char-downcase))
+
+;; Returns the Unicode titlecase mapping of character ch.
+(define (char-titlecase))
+
+;; Returns #t if ch is classified as an alphabetic Unicode character;
+;; otherwise returns #f.
+(define (char-alphabetic?))
+
+;; Returns #t if ch has the Unicode numeric property; otherwise
+;; returns #f.
+(define (char-numeric?))
+
+;; Returns #t if ch is classified as whitespace by the Unicode
+;; character database; otherwise returns #f.
+(define (char-whitespace?))
+
+;; Returns #t if ch is an uppercase character according to Unicode;
+;; otherwise returns #f.
+(define (char-upper-case?))
+
+;; Returns #t if ch is a lowercase character according to Unicode;
+;; otherwise returns #f.
+(define (char-lower-case?))
+
+;; Returns #t if ch is a titlecase character according to Unicode;
+;; otherwise returns #f.
+(define (char-title-case?))
+
+;; Returns a string produced by applying Unicode uppercase mapping to
+;; the characters of string.
+(define (string-upcase))
+
+;; Returns a string produced by applying Unicode lowercase mapping to
+;; the characters of string.
+(define (string-downcase))
+
+;; Returns a string produced by applying Unicode titlecase mapping to
+;; string according to the Unicode rules.
+(define (string-titlecase))
+
+;; Go Scheme formatting extension. Produces a formatted string or
+;; writes formatted output according to the format control string and
+;; supplied arguments.
+(define (format))
+
+;; Go Scheme extension. Returns the value of environment variable name
+;; as a string, or #f if it is not present.
+(define (getenv))
+
+;; Go Scheme extension. Returns the process environment as an
+;; association list of environment-variable names and values. This
+;; exposes the environment available to the Scheme process.
+(define (env->alist))
+
+;; Returns #t if obj is a string; otherwise returns #f.
+(define (string?))
+
+;; Returns a newly allocated string of length k. If char is supplied,
+;; every character is initialized to char; otherwise the initial
+;; contents are unspecified.
+(define (make-string))
+
+;; Returns a newly allocated string containing the supplied characters
+;; in order.
+(define (string->number))
+
+;; Returns the number of characters in string, not its number of
+;; encoded bytes.
+(define (string-length))
+
+;; Returns the character at index k of string.
+(define (string-ref))
+
+;; String comparison primitive. Returns #t if all supplied strings are
+;; equal; otherwise returns #f.
+(define (scheme::string=?))
+
+;; String comparison primitive. Returns #t if supplied strings are in
+;; strictly increasing lexicographic order; otherwise returns #f.
+(define (scheme::string<?))
+
+;; String comparison primitive. Returns #t if supplied strings are in
+;; strictly decreasing lexicographic order; otherwise returns #f.
+(define (scheme::string>?))
+
+;; Returns a newly allocated string containing the characters of
+;; string from start (inclusive) to end (exclusive).
+(define (substring))
+
+;; Returns a newly allocated string formed by concatenating the
+;; supplied strings in order.
+(define (string-append))
+
+;; Returns a list of the characters of string in their original order.
+(define (string->list))
+
+;; Returns a newly allocated string containing the characters in list
+;; in order.
+(define (list->string))
+
+;; Returns a newly allocated string containing the same characters as
+;; string, or the specified range when range arguments are supplied.
+(define (string-copy))
+
+;; Go Scheme string extension. Returns #t if string begins with
+;; prefix; otherwise returns #f.
+(define (string-prefix?))
+
+;; Go Scheme string extension. Returns #t if string ends with suffix;
+;; otherwise returns #f.
+(define (string-suffix?))
+
+;; Returns #t if obj is a symbol; otherwise returns #f.
+(define (symbol?))
+
+;; Returns the name of symbol as a string.
+(define (symbol->string))
+
+;; Returns #t if all supplied symbols have the same name; otherwise
+;; returns #f.
+(define (symbol=?))
+
+;; Returns the symbol whose name is string. Symbol identity is
+;; canonicalized by the implementation.
+(define (string->symbol))
+
+;; Returns #t if obj is a vector; otherwise returns #f.
+(define (vector?))
+
+;; Returns a newly allocated vector of length k. If fill is supplied,
+;; every element is initialized to fill; otherwise the initial
+;; elements are unspecified.
+(define (make-vector))
+
+;; Returns a newly allocated vector containing the supplied objects in
+;; order.
+(define (vector?))
+
+;; Returns the number of elements in vector.
+(define (vector-length))
+
+;; Returns the element at index k of vector.
+(define (vector-ref))
+
+;; Stores obj in element k of mutable vector. Returns an unspecified
+;; value.
+(define (vector-set!))
+
+;; Returns a list containing the elements of vector in index order.
+(define (vector->list))
+
+;; Returns a newly allocated vector containing the elements of list in
+;; order.
+(define (list->vector))
+
+;; Stores fill in every element of mutable vector. Returns an
+;; unspecified value.
+(define (vector-fill!))
+
+;; Raises an exception representing an error. The first argument
+;; identifies the source of the error, the second is a message, and
+;; any remaining arguments are irritants.
+(define (error))
+
+;; Raises a non-continuable exception by delivering obj to the current
+;; exception handler. If that handler returns, a non-continuable
+;; exception is raised in its place.
+(define (raise))
+
+;; Returns #t if condition obj includes the standard &error condition;
+;; otherwise returns #f. The argument must be a condition object.
+(define (error?))
+
+;; Go Scheme condition extension. Returns the source location
+;; associated with error condition, or #f if unavailable.
+(define (error-location))
+
+;; Go Scheme condition-inspection extension. Returns the who field
+;; recorded for an error, identifying the procedure or operation that
+;; signalled it, or #f if unavailable.
+(define (error-who))
+
+;; Go Scheme condition-inspection extension. Returns the message
+;; string associated with an error condition.
+(define (error-message))
+
+;; Go Scheme condition-inspection extension. Returns the list of
+;; irritant objects associated with an error condition.
+(define (error-irritants))
+
+;; Calls thunk with handler installed as the current exception
+;; handler. If an exception is raised, handler is called with the
+;; exception object; handler behavior determines whether handling
+;; returns or the exception is re-raised.
+(define (with-exception-handler))
+
+;; Go Scheme printer extension. Returns the external Scheme
+;; representation of obj as a string.
+(define (scheme::->scheme obj))
+
+;; Go Scheme introspection extension. Returns the size of the Scheme
+;; virtual-machine stack in bytes.
+(define (scheme::stack-size))

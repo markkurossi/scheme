@@ -228,9 +228,10 @@ func (t *Token) String() string {
 
 // Comment describes a comment.
 type Comment struct {
-	Start Point
-	End   Point
-	Lines []string
+	Start      Point
+	End        Point
+	SkipPrefix int
+	Lines      []string
 }
 
 // Empty tests if the comment is empty.
@@ -612,9 +613,15 @@ func (l *Lexer) Comment(before Point) []string {
 
 func (l *Lexer) commentLine(comment []rune, loc Point) {
 	for len(comment) > 0 {
-		if comment[0] == ';' || unicode.IsSpace(comment[0]) {
+		if comment[0] == ';' {
 			comment = comment[1:]
 		} else {
+			break
+		}
+	}
+	var lead int
+	for lead = 0; lead < len(comment); lead++ {
+		if !unicode.IsSpace(comment[lead]) {
 			break
 		}
 	}
@@ -626,15 +633,20 @@ func (l *Lexer) commentLine(comment []rune, loc Point) {
 			break
 		}
 	}
-	line := string(comment)
 
 	if l.lastComment.Empty() || l.lastComment.End.Line+1 != loc.Line {
 		l.lastComment = Comment{
-			Start: loc,
-			End:   loc,
-			Lines: []string{line},
+			Start:      loc,
+			End:        loc,
+			SkipPrefix: lead,
+			Lines:      []string{string(comment[lead:])},
 		}
 	} else {
+		if lead > l.lastComment.SkipPrefix {
+			lead = l.lastComment.SkipPrefix
+		}
+		line := string(comment[lead:])
+
 		l.lastComment.End = loc
 		l.lastComment.Lines = append(l.lastComment.Lines, line)
 	}
