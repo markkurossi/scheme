@@ -151,7 +151,6 @@ func NewWithParams(params Params) (*Scheme, error) {
 
 	scm.interactionEnv.DefineBuiltins(booleanBuiltins)
 	scm.interactionEnv.DefineBuiltins(characterBuiltins)
-	scm.interactionEnv.DefineBuiltins(debugBuiltins)
 	scm.interactionEnv.DefineBuiltins(listBuiltins)
 	scm.interactionEnv.DefineBuiltins(numberBuiltins)
 	scm.interactionEnv.DefineBuiltins(procedureBuiltins)
@@ -170,7 +169,10 @@ func NewWithParams(params Params) (*Scheme, error) {
 	scm.interactionEnv.DefineBuiltins(rnrsMutableStringsBuiltins)
 	scm.interactionEnv.DefineBuiltins(rnrsProgramsBuiltins)
 	scm.interactionEnv.DefineBuiltins(rnrsEvalBuiltins)
+
+	scm.interactionEnv.DefineBuiltins(schemeDebugBuiltins)
 	scm.interactionEnv.DefineBuiltins(schemeEvalBuiltins)
+	scm.interactionEnv.DefineBuiltins(schemeIOSimpleBuiltins)
 
 	scm.interactionEnv.DefineBuiltins(srfi28Builtins)
 	scm.interactionEnv.DefineBuiltins(srfi98Builtins)

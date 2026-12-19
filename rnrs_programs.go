@@ -14,6 +14,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// 10. Command-line access and exit values - (rnrs programs (6))
 var rnrsProgramsBuiltins = []Builtin{
 	{
 		Name: "command-line",

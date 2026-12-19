@@ -1,0 +1,31 @@
+;;; -*- scheme -*-
+;;;
+;;; Copyright (c) 2025-2026 Markku Rossi
+;;;
+;;; All rights reserved.
+;;;
+;;; Documentation for Scheme's builtin functions.
+
+;; Returns an association list describing the binding of symbol in the
+;; specified evaluation environment.
+;;
+;;   - symbol must be a symbol.
+;;   - environment must be an evaluation environment. If omitted, the
+;;     current interaction environment is used.
+;;   - Returns #f if the symbol is not bound in the environment.
+;;   - Does not evaluate the binding or invoke procedures.
+;;
+;; The function returns An association list containing the following
+;; fields. The returned field value is #f if the field is not
+;; available:
+;;
+;;   Field	Type	Description
+;;   -----------------------------------------------------------------------
+;;   name	symbol	Identifier name
+;;
+;;   kind	symbol	Binding kind: procedure, syntax, variable,
+;;			parameter, or constant
+;;   doc	string	Documentation comment associated with the definition
+;;   signature	string	Human-readable calling convention or syntax form
+;;   library	string	Originating library, if known
+;;   mutable?	boolean	Whether the binding can be modified

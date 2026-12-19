@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -10,6 +10,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// (rnrs base)
 var procedureBuiltins = []Builtin{
 	{
 		Name:   "procedure?",

@@ -19,7 +19,8 @@ const (
 	fScheme
 )
 
-var debugBuiltins = []Builtin{
+// (scheme debug)
+var schemeDebugBuiltins = []Builtin{
 	{
 		Name:   "print-env",
 		Args:   []string{"sym..."},

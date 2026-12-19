@@ -280,6 +280,7 @@ type Parametrize func(args []*types.Type) (*types.Type, error)
 // Builtin defines a built-in native function.
 type Builtin struct {
 	Name        string
+	PartOf      string
 	Aliases     []string
 	Permissions Permissions
 	Description string

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -531,6 +531,7 @@ func Cdr(pair Value, ok bool) (Value, bool) {
 	return p.Cdr(), true
 }
 
+// (rnrs base)
 var listBuiltins = []Builtin{
 	{
 		Name:   "pair?",

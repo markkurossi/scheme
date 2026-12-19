@@ -15,9 +15,11 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// (rnrs base)
 var loadBuiltins = []Builtin{
 	{
 		Name:   "scheme::load",
+		PartOf: "load",
 		Args:   []string{"caller<string>", "filename<string>"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -40,7 +42,8 @@ var loadBuiltins = []Builtin{
 		},
 	},
 	{
-		Name: "scheme::stack-trace",
+		Name:   "scheme::stack-trace",
+		PartOf: "load",
 		Return: &types.Type{
 			Enum: types.EnumPair,
 			Car: &types.Type{
@@ -60,8 +63,9 @@ var loadBuiltins = []Builtin{
 		},
 	},
 	{
-		Name: "scheme::compile",
-		Args: []string{"ast<any>", "type-inference<bool>"},
+		Name:   "scheme::compile",
+		PartOf: "load",
+		Args:   []string{"ast<any>", "type-inference<bool>"},
 		Return: &types.Type{
 			Enum:   types.EnumLambda,
 			Return: types.Any,

@@ -38,7 +38,6 @@ var libraries = []LibraryInfo{
 		Builtins: [][]Builtin{
 			booleanBuiltins,
 			characterBuiltins,
-			debugBuiltins,
 			listBuiltins,
 			numberBuiltins,
 			procedureBuiltins,
@@ -59,12 +58,6 @@ var libraries = []LibraryInfo{
 		Name: []string{"rnrs", "eval"},
 		Builtins: [][]Builtin{
 			rnrsEvalBuiltins,
-		},
-	},
-	{
-		Name: []string{"rnrs", "eval"},
-		Builtins: [][]Builtin{
-			schemeEvalBuiltins,
 		},
 	},
 	{
@@ -109,6 +102,26 @@ var libraries = []LibraryInfo{
 			rnrsUnicodeBuiltins,
 		},
 	},
+
+	{
+		Name: []string{"scheme", "debug"},
+		Builtins: [][]Builtin{
+			schemeDebugBuiltins,
+		},
+	},
+	{
+		Name: []string{"scheme", "eval"},
+		Builtins: [][]Builtin{
+			schemeEvalBuiltins,
+		},
+	},
+	{
+		Name: []string{"scheme", "io", "simple"},
+		Builtins: [][]Builtin{
+			schemeIOSimpleBuiltins,
+		},
+	},
+
 	{
 		Name: []string{"srfi", "28"},
 		Builtins: [][]Builtin{
@@ -137,15 +150,18 @@ func NewEvalEnv() *EvalEnv {
 	}
 }
 
-func (env *EvalEnv) AddLibraries(name []string, symbols map[string]bool,
-	builtins [][]Builtin) {
-
-	for _, bins := range builtins {
-		for _, builtin := range bins {
-			if symbols[builtin.Name] {
-				env.DefineBuiltin(builtin)
-			} else {
-				fmt.Printf("skipping %v\n", builtin.Name)
+func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) {
+	for _, library := range libraries {
+		if !library.Match(spec) {
+			continue
+		}
+		for _, bins := range library.Builtins {
+			for _, builtin := range bins {
+				if symbols[builtin.Name] {
+					env.DefineBuiltin(builtin)
+				} else {
+					fmt.Printf("skipping %v\n", builtin.Name)
+				}
 			}
 		}
 	}

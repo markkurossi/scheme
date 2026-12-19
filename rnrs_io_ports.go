@@ -14,6 +14,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// 8.2. Port I/O - (rnrs io ports (6))
 var rnrsIOPortsBuiltins = []Builtin{
 	{
 		Name:   "open-string-input-port",

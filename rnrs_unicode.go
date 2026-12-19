@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -16,8 +16,7 @@ import (
 	"golang.org/x/text/language"
 )
 
-// rnrs unicode (6)
-
+// 1. Unicode - (rnrs unicode (6))
 var rnrsUnicodeBuiltins = []Builtin{
 	// 1.1. Characters
 	{

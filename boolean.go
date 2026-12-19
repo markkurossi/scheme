@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -104,6 +104,7 @@ func Eq(a, b Value) bool {
 	return a.Eq(b)
 }
 
+// (rnrs base)
 var booleanBuiltins = []Builtin{
 	{
 		Name:   "not",
@@ -125,6 +126,7 @@ var booleanBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::boolean=?",
+		PartOf: "boolean=?",
 		Args:   []string{"bool1", "bool2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {

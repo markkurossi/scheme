@@ -17,9 +17,11 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// (srfi 98 (2009 02 16))
 var srfi98Builtins = []Builtin{
 	{
 		Name:   "getenv",
+		PartOf: "get-environment-variables",
 		Args:   []string{"name<string>"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -36,6 +38,7 @@ var srfi98Builtins = []Builtin{
 	},
 	{
 		Name:   "env->alist",
+		PartOf: "get-environment-variables",
 		Return: types.Pair,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			var result Value

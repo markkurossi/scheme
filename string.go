@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -97,6 +97,7 @@ func StringToScheme(s string) string {
 	return str.String()
 }
 
+// (rnrs base)
 var stringBuiltins = []Builtin{
 	{
 		Name:   "string?",
@@ -185,6 +186,7 @@ var stringBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::string=?",
+		PartOf: "string=?",
 		Args:   []string{"string1", "string2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -201,6 +203,7 @@ var stringBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::string<?",
+		PartOf: "string<?",
 		Args:   []string{"string1", "string2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -217,6 +220,7 @@ var stringBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::string>?",
+		PartOf: "string>?",
 		Args:   []string{"string1", "string2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {

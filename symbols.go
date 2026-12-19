@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -91,6 +91,7 @@ func IsSymbol(v Value, sym string) bool {
 	return ok && id.Name == sym
 }
 
+// (rnrs base)
 var symbolBuiltins = []Builtin{
 	{
 		Name:   "symbol?",

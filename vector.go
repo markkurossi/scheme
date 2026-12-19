@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -82,6 +82,7 @@ func (v Vector) String() string {
 	return str.String()
 }
 
+// (rnrs base)
 var vectorBuiltins = []Builtin{
 	{
 		Name:   "vector?",

@@ -13,7 +13,54 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// 16. eval - (rnrs eval (6))
 var rnrsEvalBuiltins = []Builtin{
+	{
+		Name:   "interaction-environment",
+		Return: types.Env,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			return scm.interactionEnv, nil
+		},
+	},
+	{
+		Name:   "scheme::environment",
+		PartOf: "environment",
+		Args:   []string{"obj..."},
+		Return: types.Env,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			return NewEvalEnv(), nil
+		},
+	},
+	{
+		Name:   "scheme::import-builtins",
+		PartOf: "environment",
+		Args:   []string{"env", "name<pair>", "symbols..."},
+		Return: types.Any,
+	},
+	{
+		Name:   "scheme::eval",
+		PartOf: "eval",
+		Args:   []string{"obj", "env"},
+		Return: types.Any,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			env, ok := args[1].(*EvalEnv)
+			if !ok {
+				return nil, fmt.Errorf("invalid environment: %v", args[1])
+			}
+			parser := NewParser(scm, env)
+			lib, err := parser.Parse("{source}",
+				NewSexprVender([]Value{args[0]}))
+			if err != nil {
+				return nil, err
+			}
+
+			return lib.Compile(true)
+		},
+	},
+}
+
+// A.16. eval - (scheme eval (6))
+var schemeEvalBuiltins = []Builtin{
 	{
 		Name:   "environment?",
 		Args:   []string{"obj"},
@@ -21,13 +68,6 @@ var rnrsEvalBuiltins = []Builtin{
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			_, ok := args[0].(*EvalEnv)
 			return Boolean(ok), nil
-		},
-	},
-	{
-		Name:   "interaction-environment",
-		Return: types.Env,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			return scm.interactionEnv, nil
 		},
 	},
 	{
@@ -145,29 +185,7 @@ var rnrsEvalBuiltins = []Builtin{
 		},
 	},
 	{
-		Name: "symbol-info",
-		Description: `
-Returns an association list describing the binding of symbol in the
-specified evaluation environment.
-- symbol must be a symbol.
-- environment must be an evaluation environment. If omitted, the
-  current interaction environment is used.
-- Returns #f if the symbol is not bound in the environment.
-- Does not evaluate the binding or invoke procedures.
-
-The function returns An association list containing the following
-fields. The returned field value is #f if the field is not available:
-
-Field		Type		Description
-name		symbol		Identifier name
-
-kind		symbol		Binding kind: procedure, syntax, variable, parameter,
-                        or constant
-doc			string		Documentation comment associated with the definition
-signature	string		Human-readable calling convention or syntax form
-library		string		Originating library, if known
-mutable?	boolean		Whether the binding can be modified
-`,
+		Name:   "symbol-info",
 		Args:   []string{"symbol", "[env]"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -215,43 +233,12 @@ mutable?	boolean		Whether the binding can be modified
 	},
 }
 
-var schemeEvalBuiltins = []Builtin{
-	{
-		Name:   "scheme::environment",
-		Args:   []string{"obj..."},
-		Return: types.Env,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			return NewEvalEnv(), nil
-		},
-	},
-	{
-		Name:   "scheme::import-builtins",
-		Args:   []string{"env", "name<pair>", "symbols..."},
-		Return: types.Any,
-	},
-	{
-		Name:   "scheme::eval",
-		Args:   []string{"obj", "env"},
-		Return: types.Any,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			env, ok := args[1].(*EvalEnv)
-			if !ok {
-				return nil, fmt.Errorf("invalid environment: %v", args[1])
-			}
-			parser := NewParser(scm, env)
-			lib, err := parser.Parse("{source}",
-				NewSexprVender([]Value{args[0]}))
-			if err != nil {
-				return nil, err
-			}
-
-			return lib.Compile(true)
-		},
-	},
-}
-
 func init() {
-	schemeEvalBuiltins[1].Native =
+	const idx = 2
+	if rnrsEvalBuiltins[idx].Name != "scheme::import-builtins" {
+		panic("rnrsEvalBuiltins - scheme::import-builtins index mismatch")
+	}
+	schemeEvalBuiltins[idx].Native =
 		func(scm *Scheme, args []Value) (Value, error) {
 			env, ok := args[0].(*EvalEnv)
 			if !ok {

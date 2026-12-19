@@ -149,6 +149,7 @@ func (p *EOFObject) Unbox() (Value, *types.Type) {
 	return p, p.Type()
 }
 
+// 8.3. Simple I/O - (rnrs io simple (6))
 var rnrsIOSimpleBuiltins = []Builtin{
 	{
 		Name:   "eof-object",
@@ -326,6 +327,10 @@ var rnrsIOSimpleBuiltins = []Builtin{
 			return nil, nil
 		},
 	},
+}
+
+// A.8.3. Simple I/O - (scheme io simple (6))
+var schemeIOSimpleBuiltins = []Builtin{
 	{
 		Name:   "set-port-filename!",
 		Args:   []string{"port", "name<string>"},

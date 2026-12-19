@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -17,6 +17,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// 9. File system - (rnrs files (6))
 var rnrsFilesBuiltins = []Builtin{
 	{
 		Name:   "file-exists?",

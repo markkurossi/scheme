@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -1004,6 +1004,7 @@ func parametrizeNumber(args []*types.Type) (*types.Type, error) {
 	return returnType, nil
 }
 
+// (rnrs base)
 var numberBuiltins = []Builtin{
 	{
 		Name:   "number?",
@@ -1085,6 +1086,7 @@ var numberBuiltins = []Builtin{
 	// XXX exact
 	{
 		Name:   "scheme::=",
+		PartOf: "=",
 		Args:   []string{"z1", "z2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -1097,6 +1099,7 @@ var numberBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::<",
+		PartOf: "<",
 		Args:   []string{"x1", "x2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -1109,6 +1112,7 @@ var numberBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::>",
+		PartOf: ">",
 		Args:   []string{"x1", "x2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -1182,6 +1186,7 @@ var numberBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::*",
+		PartOf: "*",
 		Args:   []string{"z1", "z2"},
 		Return: types.Number,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -1241,6 +1246,7 @@ var numberBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::/",
+		PartOf: "/",
 		Args:   []string{"z1", "z2"},
 		Return: types.Number,
 		Native: func(scm *Scheme, args []Value) (Value, error) {

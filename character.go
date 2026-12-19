@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -145,8 +145,8 @@ func CharacterToScheme(r rune) string {
 	return fmt.Sprintf("#\\x%x", r)
 }
 
+// (rnrs base)
 var characterBuiltins = []Builtin{
-	// rnrs
 	{
 		Name:   "char?",
 		Args:   []string{"obj"},
@@ -182,6 +182,7 @@ var characterBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::char=?",
+		PartOf: "char=?",
 		Args:   []string{"char1", "char2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -198,6 +199,7 @@ var characterBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::char<?",
+		PartOf: "char<?",
 		Args:   []string{"char1", "char2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -214,6 +216,7 @@ var characterBuiltins = []Builtin{
 	},
 	{
 		Name:   "scheme::char>?",
+		PartOf: "char>?",
 		Args:   []string{"char1", "char2"},
 		Return: types.Boolean,
 		Native: func(scm *Scheme, args []Value) (Value, error) {

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2025 Markku Rossi
+// Copyright (c) 2025-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -15,6 +15,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// (srfi 28)
 var srfi28Builtins = []Builtin{
 	{
 		Name:   "format",

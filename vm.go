@@ -1188,6 +1188,7 @@ func (scm *Scheme) printStackLimit(limit int) {
 	}
 }
 
+// (rnrs base)
 var vmBuiltins = []Builtin{
 	{
 		Name:   "error",
@@ -1305,18 +1306,18 @@ var vmBuiltins = []Builtin{
 		},
 	},
 	{
-		Name:   "scheme::stack-size",
-		Return: types.InexactInteger,
-		Native: func(scm *Scheme, args []Value) (Value, error) {
-			return Int(len(scm.stack)), nil
-		},
-	},
-	{
 		Name:   "scheme::->scheme",
 		Args:   []string{"obj"},
 		Return: types.String,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			return String(ToScheme(args[0])), nil
+		},
+	},
+	{
+		Name:   "scheme::stack-size",
+		Return: types.InexactInteger,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			return Int(len(scm.stack)), nil
 		},
 	},
 }

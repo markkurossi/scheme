@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2023-2025 Markku Rossi
+// Copyright (c) 2023-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -72,7 +72,11 @@ func (v Bytevector) String() string {
 	return str.String()
 }
 
+// 2. ytevectors - (rnrs bytevectors (6))
 var rnrsBytevectorBuiltins = []Builtin{
+	// 2.2. General operations.
+	// XXX (endianness ⟨endianness symbol⟩)
+	// XXX (native-endianness)
 	{
 		Name:   "bytevector?",
 		Args:   []string{"obj"},
@@ -283,4 +287,54 @@ var rnrsBytevectorBuiltins = []Builtin{
 			return result, nil
 		},
 	},
+	// XXX (bytevector-uint-ref bytevector k endianness size)
+	// XXX (bytevector-sint-ref bytevector k endianness size)
+	// XXX (bytevector-uint-set! bytevector k n endianness size)
+	// XXX (bytevector-sint-set! bytevector k n endianness size)
+	// XXX (bytevector->uint-list bytevector endianness size)
+	// XXX (bytevector->sint-list bytevector endianness size)
+	// XXX (uint-list->bytevector list endianness size)
+	// XXX (sint-list->bytevector list endianness size)
+	// XXX (bytevector-u16-ref bytevector k endianness)
+	// XXX (bytevector-s16-ref bytevector k endianness)
+	// XXX (bytevector-u16-native-ref bytevector k )
+	// XXX (bytevector-s16-native-ref bytevector k )
+	// XXX (bytevector-u16-set! bytevector k n endianness)
+	// XXX (bytevector-s16-set! bytevector k n endianness)
+	// XXX (bytevector-u16-native-set! bytevector k n)
+	// XXX (bytevector-s16-native-set! bytevector k n)
+	// XXX (bytevector-u32-ref bytevector k endianness)
+	// XXX (bytevector-s32-ref bytevector k endianness)
+	// XXX (bytevector-u32-native-ref bytevector k )
+	// XXX (bytevector-s32-native-ref bytevector k )
+	// XXX (bytevector-u32-set! bytevector k n endianness)
+	// XXX (bytevector-s32-set! bytevector k n endianness)
+	// XXX (bytevector-u32-native-set! bytevector k n)
+	// XXX (bytevector-s32-native-set! bytevector k n)
+	// XXX (bytevector-u64-ref bytevector k endianness)
+	// XXX (bytevector-s64-ref bytevector k endianness)
+	// XXX (bytevector-u64-native-ref bytevector k )
+	// XXX (bytevector-s64-native-ref bytevector k )
+	// XXX (bytevector-u64-set! bytevector k n endianness)
+	// XXX (bytevector-s64-set! bytevector k n endianness)
+	// XXX (bytevector-u64-native-set! bytevector k n)
+	// XXX (bytevector-s64-native-set! bytevector k n)
+	// XXX (bytevector-ieee-single-native-ref bytevector k )
+	// XXX (bytevector-ieee-single-ref bytevector k endianness)
+	// XXX (bytevector-ieee-double-native-ref bytevector k )
+	// XXX (bytevector-ieee-double-ref bytevector k endianness)
+	// XXX (bytevector-ieee-single-native-set! bytevector k x )
+	// XXX (bytevector-ieee-single-set! bytevector k x endianness)
+	// XXX (bytevector-ieee-double-native-set! bytevector k x )
+	// XXX (bytevector-ieee-double-set! bytevector k x endianness)
+	// XXX (string->utf8 string)
+	// XXX (string->utf16 string)
+	// XXX (string->utf16 string endianness)
+	// XXX (string->utf32 string)
+	// XXX (string->utf32 string endianness)
+	// XXX (utf8->string bytevector)
+	// XXX (utf16->string bytevector endianness)
+	// XXX (utf16->string bytevector endianness endianness-mandatory)
+	// XXX (utf32->string bytevector endianness)
+	// XXX (utf32->string bytevector endianness endianness-mandatory)
 }
