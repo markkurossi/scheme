@@ -5,6 +5,7 @@
 ;;; All rights reserved.
 ;;;
 ;;; Documentation for Scheme's builtin functions.
+;;;
 
 ;; Returns an association list describing the binding of symbol in the
 ;; specified evaluation environment.
@@ -29,3 +30,4 @@
 ;;   signature	string	Human-readable calling convention or syntax form
 ;;   library	string	Originating library, if known
 ;;   mutable?	boolean	Whether the binding can be modified
+(define (symbol-info symbol [env]))

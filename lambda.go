@@ -110,6 +110,7 @@ type LambdaImpl struct {
 	Native       Native
 	Parametrizer Parametrize
 	Source       string
+	Comment      string
 	Code         Code
 	MaxStack     int
 	PCMap        PCMap
@@ -135,19 +136,21 @@ func (v *LambdaImpl) Signature(body bool) string {
 
 	str.WriteString(v.Args.String())
 
-	if v.Native != nil {
-		str.WriteString(" {native}")
-	} else if body && len(v.Body) > 0 {
-		for _, ast := range v.Body {
-			str.WriteRune(' ')
-			str.WriteString(fmt.Sprintf("%v", ast))
+	if body {
+		if v.Native != nil {
+			str.WriteString(" {native}")
+		} else if len(v.Body) > 0 {
+			for _, ast := range v.Body {
+				str.WriteRune(' ')
+				str.WriteString(fmt.Sprintf("%v", ast))
+			}
+		} else if v.Code != nil {
+			str.WriteString(" {compiled}")
+		} else {
+			str.WriteString(" ...")
 		}
-	} else if v.Code != nil {
-		str.WriteString(" {compiled}")
-	} else {
-		str.WriteString(" ...")
 	}
-	str.WriteRune(')')
+	str.WriteString(") -> ")
 	str.WriteString(v.Return.String())
 
 	return str.String()

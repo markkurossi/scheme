@@ -215,9 +215,14 @@ var schemeEvalBuiltins = []Builtin{
 				result.Add(NewPair(env.Intern("name"), sym))
 
 				var kind *Symbol
-				switch sym.Global.(type) {
+				var doc Value = Boolean(false)
+				var sig Value = Boolean(false)
+
+				switch v := sym.Global.(type) {
 				case *Lambda:
 					kind = env.Intern("procedure")
+					doc = String(v.Impl.Comment)
+					sig = String(v.Impl.Signature(false))
 				default:
 					if sym.Flags&FlagConst != 0 {
 						kind = env.Intern("constant")
@@ -226,6 +231,8 @@ var schemeEvalBuiltins = []Builtin{
 					}
 				}
 				result.Add(NewPair(env.Intern("kind"), kind))
+				result.Add(NewPair(env.Intern("doc"), doc))
+				result.Add(NewPair(env.Intern("signature"), sig))
 			}
 
 			return result.B(), nil

@@ -105,10 +105,11 @@ func (ast *ASTSequence) Bytecode(lib *Library) error {
 // ASTDefine implements (define name value).
 type ASTDefine struct {
 	Typed
-	From  Locator
-	Name  *Symbol
-	Flags Flags
-	Value AST
+	From    Locator
+	Name    *Symbol
+	Flags   Flags
+	Value   AST
+	Comment string
 }
 
 // Locator implements AST.Locator.
@@ -456,6 +457,7 @@ type ASTLambda struct {
 	Captures    bool
 	Define      bool
 	Flags       Flags
+	Comment     string
 }
 
 func (ast *ASTLambda) String() string {
@@ -485,6 +487,7 @@ func (ast *ASTLambda) Bytecode(lib *Library) error {
 		Body:        ast.Body,
 		Env:         ast.Env,
 		Captures:    ast.Captures,
+		Comment:     ast.Comment,
 	})
 	if ast.Define {
 		err := lib.define(ast.From, ast.Name, ast.Flags)

@@ -62,7 +62,7 @@ func StringToScheme(s string) string {
 	str.WriteRune('"')
 	for _, r := range s {
 		switch r {
-		case '\\', '"', '|', '(':
+		case '\\', '"':
 			str.WriteRune('\\')
 			str.WriteRune(r)
 		case '\a':

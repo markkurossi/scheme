@@ -284,9 +284,15 @@ func (p *SexprParser) parseNext() (Value, error) {
 		}
 
 	case TIdentifier:
+		var comment string
+		switch t.Identifier {
+		case "define", "define-constant", "define-syntax":
+			comment = strings.Join(p.lexer.Comment(t.From), "\n")
+		}
 		return &Symbol{
-			Name:  t.Identifier,
-			Point: t.From,
+			Name:    t.Identifier,
+			Point:   t.From,
+			Comment: comment,
 		}, nil
 
 	case TBoolean:

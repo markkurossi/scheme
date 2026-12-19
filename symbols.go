@@ -40,6 +40,7 @@ type Symbol struct {
 	GlobalType *types.Type
 	Global     Value
 	Flags      Flags
+	Comment    string
 }
 
 // NewSymbol creates a new symbol for the name.

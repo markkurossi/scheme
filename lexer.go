@@ -602,6 +602,14 @@ func (l *Lexer) Get() (*Token, error) {
 	}
 }
 
+func (l *Lexer) Comment(before Point) []string {
+	if l.lastComment.Empty() || l.lastComment.End.Line+1 != before.Line {
+		return nil
+	}
+	var comment []string
+	return append(comment, l.lastComment.Lines...)
+}
+
 func (l *Lexer) commentLine(comment []rune, loc Point) {
 	for len(comment) > 0 {
 		if comment[0] == ';' || unicode.IsSpace(comment[0]) {
@@ -617,9 +625,6 @@ func (l *Lexer) commentLine(comment []rune, loc Point) {
 		} else {
 			break
 		}
-	}
-	if len(comment) == 0 {
-		return
 	}
 	line := string(comment)
 

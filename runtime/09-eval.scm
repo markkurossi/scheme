@@ -4,6 +4,13 @@
 ;;; All rights reserved.
 ;;;
 
+;; Evaluates expression in the specified environment and returns its
+;; value. Expression must be a syntactically valid Scheme expression
+;; represented as a datum value, and environment must be an
+;; environment, which can be created using the environment procedure.
+;;
+;; If the first argument to eval is determined not to be a
+;; syntactically correct expression, then eval raises an exception.
 (define (eval expr env) ((scheme::eval expr env)))
 
 (define (environment . specs)

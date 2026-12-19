@@ -189,11 +189,12 @@ func (p *Parser) parseValue(env *Env, loc Locator, value Value,
 		if ok {
 			switch sym.Name {
 			case "lambda":
-				return p.parseLambda(env, false, 0, list)
+				return p.parseLambda(env, false, 0, list, "")
 			case "define":
-				return p.parseDefine(env, list, 0, captures)
+				return p.parseDefine(env, list, 0, captures, sym.Comment)
 			case "define-constant":
-				return p.parseDefine(env, list, FlagConst, captures)
+				return p.parseDefine(env, list, FlagConst, captures,
+					sym.Comment)
 			case "if":
 				return p.parseIf(env, list, tail, captures)
 			case "set!":
@@ -449,7 +450,7 @@ func (p *Parser) parsePragma(env *Env, list []Pair) (AST, error) {
 }
 
 func (p *Parser) parseDefine(env *Env, list []Pair, flags Flags,
-	captures bool) (AST, error) {
+	captures bool, comment string) (AST, error) {
 
 	if len(list) < 3 {
 		return nil, list[0].Errorf("syntax error: %v", list[0])
@@ -462,15 +463,16 @@ func (p *Parser) parseDefine(env *Env, list []Pair, flags Flags,
 			return nil, err
 		}
 		return &ASTDefine{
-			From:  list[1],
-			Name:  name,
-			Flags: flags,
-			Value: ast,
+			From:    list[1],
+			Name:    name,
+			Flags:   flags,
+			Value:   ast,
+			Comment: comment,
 		}, nil
 	}
 
 	// (define (name args?) body)
-	return p.parseLambda(env, true, flags, list)
+	return p.parseLambda(env, true, flags, list, comment)
 }
 
 type seen map[string]bool
@@ -489,7 +491,7 @@ func (seen seen) add(name string) error {
 }
 
 func (p *Parser) parseLambda(env *Env, define bool, flags Flags,
-	list []Pair) (AST, error) {
+	list []Pair, comment string) (AST, error) {
 
 	// (define (name args?) body)
 	// (lambda (args?) body)
@@ -654,6 +656,7 @@ func (p *Parser) parseLambda(env *Env, define bool, flags Flags,
 		Captures:    captures,
 		Define:      define,
 		Flags:       flags,
+		Comment:     comment,
 	}
 
 	for i := 2; i < len(list); i++ {
