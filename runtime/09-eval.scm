@@ -15,18 +15,26 @@
                        (cdr specs)))))
            (handle-spec
             (lambda (env libraries spec)
+              ;; (display "spec: ") (display spec) (newline)
               (if (null? libraries)
                   env
-                  ;; XXX check the spec type
                   (let ((lib (car libraries)))
-                    (if (match? (car lib) spec)
-                        ;; Import symbols from this library.
-                        (begin
-                          (display "lib: ") (display (car lib))
-                          (newline)
-                          (import-symbols env (caddr lib))
-                          (scheme::import-builtins env (car lib))
-                          ))
+                    (cond
+                     ;; '(only (rnrs base) number? <)
+                     ((symbol=? (car spec) 'only)
+                      (if (match? (car lib) (cadr spec))
+                          ;; Import symbols (cddr spec) from this library.
+                          (let ((syms (cddr spec)))
+                            (import-symbols env syms)
+                            (scheme::import-builtins env (car lib) syms)
+                            )))
+                     (else
+                      (if (match? (car lib) spec)
+                          ;; Import all symbols from this library.
+                          (begin
+                            (import-symbols env (caddr lib))
+                            (scheme::import-builtins env (car lib))
+                            ))))
                     (handle-spec env (cdr libraries) spec)))))
            (match?
             (lambda (name spec)
@@ -48,7 +56,7 @@
               (if (null? symbols)
                   #t
                   (let ((sym (car symbols)))
-                    (display " - import: ") (display sym) (newline)
+                    ;; (display " - import: ") (display sym) (newline)
                     (define-top-level-value sym (top-level-value sym) env)
                     (import-symbols env (cdr symbols))))))
            )

@@ -21,7 +21,7 @@ import (
 var srfi98Builtins = []Builtin{
 	{
 		Name:   "getenv",
-		PartOf: "get-environment-variables",
+		PartOf: "get-environment-variable",
 		Args:   []string{"name<string>"},
 		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
@@ -44,7 +44,7 @@ var srfi98Builtins = []Builtin{
 			var result Value
 			for _, item := range os.Environ() {
 				idx := strings.IndexByte(item, '=')
-				if idx >= 0 {
+				if idx > 0 {
 					result = NewPair(
 						NewPair(String(item[:idx]), String(item[idx+1:])),
 						result)

@@ -34,7 +34,7 @@ var rnrsEvalBuiltins = []Builtin{
 	{
 		Name:   "scheme::import-builtins",
 		PartOf: "environment",
-		Args:   []string{"env", "name<pair>", "symbols..."},
+		Args:   []string{"env", "name<pair>", "[symbols<pair>]"},
 		Return: types.Any,
 	},
 	{
@@ -252,11 +252,16 @@ func init() {
 			var symbols map[string]bool
 			if len(args) > 2 {
 				symbols = make(map[string]bool)
-				for i := 2; i < len(args); i++ {
-					sym, ok := args[i].(*Symbol)
+
+				imports, ok := ListValues(args[2])
+				if !ok {
+					return nil, fmt.Errorf("invalid imports declaration: %v",
+						args[2])
+				}
+				for _, imp := range imports {
+					sym, ok := imp.(*Symbol)
 					if !ok {
-						return nil, fmt.Errorf("invalid import symbol: %v",
-							args[i])
+						return nil, fmt.Errorf("invalid import symbol: %v", imp)
 					}
 					symbols[sym.Name] = true
 				}
@@ -267,7 +272,12 @@ func init() {
 				}
 				for _, builtins := range lib.Builtins {
 					for _, builtin := range builtins {
-						if symbols == nil || symbols[builtin.Name] {
+						if symbols == nil || symbols[builtin.Name] ||
+							symbols[builtin.PartOf] {
+							if scm.Params.Verbosity > 0 {
+								fmt.Printf("scheme::import-builtin %v %v\n",
+									name, builtin.Name)
+							}
 							env.DefineBuiltin(builtin)
 						}
 					}
