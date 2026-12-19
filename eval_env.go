@@ -20,6 +20,10 @@ type LibraryInfo struct {
 	Builtins [][]Builtin
 }
 
+func (lib LibraryInfo) String() string {
+	return fmt.Sprintf("(%s)", strings.Join(lib.Name, " "))
+}
+
 func (lib *LibraryInfo) Match(spec []Value) bool {
 	for i, v := range spec {
 		if i >= len(lib.Name) {
@@ -151,13 +155,13 @@ func NewEvalEnv() *EvalEnv {
 }
 
 func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) {
-	for _, library := range libraries {
-		if !library.Match(spec) {
+	for _, lib := range libraries {
+		if !lib.Match(spec) {
 			continue
 		}
-		for _, bins := range library.Builtins {
+		for _, bins := range lib.Builtins {
 			for _, builtin := range bins {
-				if symbols[builtin.Name] {
+				if symbols == nil || symbols[builtin.Name] {
 					env.DefineBuiltin(builtin)
 				} else {
 					fmt.Printf("skipping %v\n", builtin.Name)

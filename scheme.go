@@ -149,33 +149,8 @@ func NewWithParams(params Params) (*Scheme, error) {
 		interactionEnv: NewEvalEnv(),
 	}
 
-	scm.interactionEnv.DefineBuiltins(booleanBuiltins)
-	scm.interactionEnv.DefineBuiltins(characterBuiltins)
-	scm.interactionEnv.DefineBuiltins(listBuiltins)
-	scm.interactionEnv.DefineBuiltins(numberBuiltins)
-	scm.interactionEnv.DefineBuiltins(procedureBuiltins)
-	scm.interactionEnv.DefineBuiltins(stringBuiltins)
-	scm.interactionEnv.DefineBuiltins(symbolBuiltins)
-	scm.interactionEnv.DefineBuiltins(vectorBuiltins)
-	scm.interactionEnv.DefineBuiltins(loadBuiltins)
-	scm.interactionEnv.DefineBuiltins(vmBuiltins)
-
-	scm.interactionEnv.DefineBuiltins(rnrsUnicodeBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsBytevectorBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsIOSimpleBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsIOPortsBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsFilesBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsMutablePairsBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsMutableStringsBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsProgramsBuiltins)
-	scm.interactionEnv.DefineBuiltins(rnrsEvalBuiltins)
-
-	scm.interactionEnv.DefineBuiltins(schemeDebugBuiltins)
-	scm.interactionEnv.DefineBuiltins(schemeEvalBuiltins)
-	scm.interactionEnv.DefineBuiltins(schemeIOSimpleBuiltins)
-
-	scm.interactionEnv.DefineBuiltins(srfi28Builtins)
-	scm.interactionEnv.DefineBuiltins(srfi98Builtins)
+	// Empty import spec imports all builtins.
+	scm.interactionEnv.AddLibraries([]Value{}, nil)
 
 	if !scm.Params.NoRuntime {
 		err := scm.loadRuntime("runtime")

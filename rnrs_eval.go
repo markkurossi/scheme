@@ -238,7 +238,7 @@ func init() {
 	if rnrsEvalBuiltins[idx].Name != "scheme::import-builtins" {
 		panic("rnrsEvalBuiltins - scheme::import-builtins index mismatch")
 	}
-	schemeEvalBuiltins[idx].Native =
+	rnrsEvalBuiltins[idx].Native =
 		func(scm *Scheme, args []Value) (Value, error) {
 			env, ok := args[0].(*EvalEnv)
 			if !ok {
