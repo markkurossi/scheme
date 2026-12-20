@@ -170,6 +170,13 @@ func main() {
 			}
 			return
 
+		case "help":
+			err = help(scm, flag.Args()[idx+1:])
+			if err != nil {
+				log.Fatal(err)
+			}
+			return
+
 		default:
 			// Process argument as scheme file.
 			if *bc {
@@ -293,6 +300,26 @@ func scmdocFile(scm *scheme.Scheme, file string) error {
 		fmt.Printf("## %v %v\n\n%v\n", doc.Type, doc.Name, doc.Doc)
 	}
 	return nil
+}
+
+func help(scm *scheme.Scheme, topics []string) error {
+	lambda, err := scm.Eval("{input}", strings.NewReader(`(import (scheme help))
+scheme::help::topics
+`))
+	if err != nil {
+		return err
+	}
+
+	var args []scheme.Value
+
+	args = append(args, scheme.Boolean(scm.Params.Verbosity > 0))
+
+	for _, topic := range topics {
+		args = append(args, scheme.String(topic))
+	}
+
+	_, err = scm.Apply(lambda, args)
+	return err
 }
 
 func bytecode(scm *scheme.Scheme, file string) error {
