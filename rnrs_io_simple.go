@@ -64,7 +64,14 @@ func (p *Port) Sexpr() (Value, error) {
 		}
 		p.SexprSource = NewSexprParser(p.Name, reader)
 	}
-	return p.SexprSource.Next()
+	v, err := p.SexprSource.Next()
+	if err != nil {
+		if err == io.EOF {
+			return EOF, nil
+		}
+		return nil, err
+	}
+	return v, nil
 }
 
 // Scheme returns the value as a Scheme string.
