@@ -4,17 +4,23 @@
 ;;; All rights reserved.
 ;;;
 
-;; Syntax: (let <bindings> <body>) where <bindings> must have the form
-;; ((<variable1> <init1>) ...), where each ⟨init⟩ is an expression,
-;; and <body> is consists of zero or more definitions followed by one
-;; or more expressions.3. Any variable must not appear than more once
-;; in the <variable>s.
+;; Syntax:
 ;;
-;; Semantics: The <init>s are evaluated in the current environment (in
-;; some unspecified order), the <variable>s are bound to fresh
-;; locations holding the results, the <body> is evaluated in the
-;; extended environment, and the values of the last expression of
-;; ⟨body⟩ are returned. Each binding of a <variable> has <body> as its
+;;   (let <bindings> <body>)
+;;
+;;   <bindings> must have the form:
+;;
+;;     ((<variable1> <init1>) ...)
+;;
+;; Each <init> is an expression. The <body> consists of zero or more
+;; definitions followed by one or more expressions.  No variable may
+;; appear more than once in <bindings>.
+;;
+;; Semantics: The <init>s are evaluated in the current environment, in
+;; some unspecified order. The <variables> are bound to fresh
+;; locations holding the results. The <body> is evaluated in the
+;; extended environment, and the values of the last expression in
+;; <body> are returned. Each binding of a <variable> has <body> as its
 ;; region.
 (define-syntax let
   (syntax-rules ()
@@ -129,15 +135,17 @@
                 (iter (not even) (scheme::list-tails lists)))))))
     (iter #t lists)))
 
-;; Syntax: (when <test> <expression1> <expression2> ...) where <test>
-;; must be an expression.
+;; Syntax:
 ;;
-;; Semantics: A when expression is evaluated by evaluating the <test>
-;; expression. If <test> evaluates to a true value, the remaining
-;; <expression>s are evaluated in order, and the results of the last
-;; <expression> are returned as the results of the entire when
-;; expression. Otherwise, the when expression returns unspecified
-;; values.
+;;   (when <test> <expression1> <expression2> ...)
+;;
+;;   <test> must be an expression.
+;;
+;; The <test> expression is evaluated. If it evaluates to a true
+;; value, the remaining <expression>s are evaluated in order, and the
+;; values of the last <expression> are returned as the values of the
+;; entire when expression. Otherwise, the when expression returns
+;; unspecified values.
 ;;
 ;; The final <expression> is in tail context if the when or unless
 ;; form is itself in tail context.
@@ -147,15 +155,17 @@
      (if test
          (begin expr1 exprn ...)))))
 
-;; Syntax: (unless <test> <expression1> <expression2> ...) where
-;; <test> must be an expression.
+;; Syntax:
 ;;
-;; Semantics: An unless expression is evaluated by evaluating the
-;; <test> expression. If <test> evaluates to #f, the remaining
-;; <expression>s are evaluated in order,and the results of the last
-;; <expression> are returned as the results of the entire unless
-;; expression. Otherwise, the unless expression returns unspecified
-;; values.
+;;   (unless <test> <expression1> <expression2> ...)
+;;
+;;   <test> must be an expression.
+;;
+;; The <test> expression is evaluated. If it evaluates to #f,the
+;; remaining <expression>s are evaluated in order, and the values of
+;; the last <expression> are returned as the values of the entire
+;; unless expression. Otherwise, the unless expression returns
+;; unspecified values.
 ;;
 ;; The final <expression> is in tail context if the when or unless
 ;; form is itself in tail context.
@@ -165,41 +175,49 @@
      (if (not test)
          (begin expr1 exprn ...)))))
 
-;; Syntax: The <init>s, <step>s, <test>s, and <command>s must be
+;; Syntax:
+;;
+;;  (do ((<variable1> <init1> <step1>)
+;;       ...)
+;;      (<test> <expression> ...)
+;;    <command> ...)
+;;
+;; The <init>s, <step>s, <test>s, and <command>s must be
 ;; expressions. The <variable>s must be pairwise distinct variables.
 ;;
 ;; Semantics: The do expression is an iteration construct. It
-;; specifies a set of variables to be bound, how they are to be
-;; initialized at the start, and how they are to be updated on each
-;; iteration.
+;; specifies a set of variables to be bound, how they are initialized
+;; at the start, and how they are updated on each iteration.
 ;;
-;; A do expression is evaluated as follows: The <init> expressions are
-;; evaluated (in some unspecified order), the <variable>s are bound to
-;; fresh locations, the results of the <init> expressions are stored
-;; in the bindings of the <variable>s, and then the iteration phase
-;; begins.
+;; A do expression is evaluated as follows:
 ;;
-;; Each iteration begins by evaluating <test>; if the result is #f,
-;; then the <command>s are evaluated in order for effect,the <step>
-;; expressions are evaluated in some unspecified order, the
-;; <variable>s are bound to fresh locations holding the results, and
-;; the next iteration begins.
+;; The <init> expressions are evaluated in some unspecified order. The
+;; <variable>s are bound to fresh locations, and the results of the
+;; <init> expressions are stored in those locations. The iteration
+;; phase then begins.
+;;
+;; Each iteration begins by evaluating <test>.
+;;
+;; If <test> evaluates to #f, the <command>s are evaluated in order
+;; for effect. The <step> expressions are then evaluated in some
+;; unspecified order, and the <variable>s are rebound to fresh
+;; locations holding the results. The next iteration then begins.
 ;;
 ;; If <test> evaluates to a true value, the <expression>s are
-;; evaluated from left to right and the values of the last
-;; <expression> are returned. If no <expression>s are present,then the
-;; do expression returns unspecified values.
+;; evaluated from left to right, and the values of the last
+;; <expression> are returned. If no <expression>s are present,the do
+;; expression returns unspecified values.
 ;;
 ;; The region of the binding of a <variable> consists of the entire do
-;; expression except for the <init>s.
+;; expression, except for the <init>s.
 ;;
-;; A <step> may be omitted, in which case the eﬀect is the same as if
+;; A <step> may be omitted, in which case the effect is the same as if
 ;; (<variable> <init> <variable>) had been written instead of
 ;; (<variable> <init>).
 ;;
-;; If a do expression appears in a tail context, the <expression>s are
-;; a <tail sequence> i.e., the last <expression> is also in a tail
-;; context.
+;; If a do expression appears in a tail context, the <expression>s
+;; form a tail sequence, meaning that the last <expression> is also in
+;; a tail context.
 (define-syntax do
   (syntax-rules ()
     ((do ((var init step ...) ...)
@@ -223,23 +241,31 @@
     ((do "step" x y)
      y)))
 
-;; Syntax: Each <cond clause> is as in the specification of cond. The
-;; -> and else are the same as in the (rnrs base (6)) library.
+;; Syntax:
+;;
+;;   (guard (<variable>
+;;         <cond clause1> <cond clause2> ...)
+;;       <body>)
+;;
+;; Each <cond clause> is as in the specification of cond.
 ;;
 ;; Semantics: Evaluating a guard form evaluates <body> with an
-;; exception handler that binds the raised object to <variable> and
-;; within the scope of that binding evaluates the clauses as if they
-;; were the clauses of a cond expression. That implicit cond
-;; expression is evaluated with the continuation and dynamic
-;; environment of the guard expression.
+;; exception handler installed.
 ;;
-;; If every <cond clause>’s <test> evaluates to #f and there is no
-;; else clause, then raise is re-invoked on the raised object within
-;; the dynamic environment of the original call to raise except that
-;; the current exception handler is that of the guard expression.
+;; When an exception is raised, the raised object is bound to
+;; <variable>, and the <cond clause>s are evaluated as clauses of an
+;; implicit cond expression within the scope of that binding. The
+;; implicit cond expression is evaluated with the continuation and
+;; dynamic environment of the guard expression.
 ;;
-;; The final expression in a <cond> clause is in a tail context if the
-;; guard expression itself is.
+;; If every <cond clause>'s <test> evaluates to #f and there is no
+;; else clause, raise is invoked again on the raised object. This
+;; invocation takes place in the dynamic environment of the original
+;; call to raise, except that the current exception handler is the
+;; handler of the guard expression.
+;;
+;; The final expression in a <cond> clause is in tail context if the
+;; guard expression itself is in tail context.
 (define-syntax guard
   (syntax-rules (else)
     ((guard (var

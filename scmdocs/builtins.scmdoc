@@ -281,9 +281,9 @@
 ;; kind, doc, signature, library, and mutable?. A field is #f when its
 ;; value is not available. The kind field identifies the binding
 ;; category; doc contains its documentation comment; signature
-;; describes its calling convention or syntax; library identifies its
-;; originating library; and mutable? indicates whether the binding can
-;; be assigned.
+;; describes its calling convention or syntactic form; library
+;; identifies its originating library; and mutable? indicates whether
+;; the binding can be assigned.
 (define (symbol-info symbol [env]))
 
 ;; Returns #t if the path names an existing file-system entry;
