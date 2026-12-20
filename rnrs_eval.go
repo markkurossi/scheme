@@ -221,7 +221,9 @@ var schemeEvalBuiltins = []Builtin{
 				switch v := sym.Global.(type) {
 				case *Lambda:
 					kind = env.Intern("procedure")
-					doc = String(v.Impl.Doc.Doc)
+					if len(v.Impl.Doc.Doc) > 0 {
+						doc = String(v.Impl.Doc.Doc)
+					}
 					sig = String(v.Impl.Signature(false))
 				default:
 					if sym.Flags&FlagConst != 0 {

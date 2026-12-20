@@ -19,18 +19,25 @@
 (define (> x1 x2 . rest)
   (scheme::compare scheme::> x1 x2 rest))
 
+;; Returns #t when its real-number arguments are in strictly
+;; nondecreasing order; otherwise returns #f.
 (define (<= x1 x2 . rest)
   (scheme::compare (lambda (x y) (not (scheme::> x y))) x1 x2 rest))
 
+;; Returns #t when its real-number arguments are in strictly
+;; nonincreasing order; otherwise returns #f.
 (define (>= x1 x2 . rest)
   (scheme::compare (lambda (x y) (not (scheme::< x y))) x1 x2 rest))
 
+;; Tests if the numeric argument is greater than zero.
 (define (positive? x)
   (> x 0))
 
+;; Tests if the numeric argument is less than zero.
 (define (negative? x)
   (< x 0))
 
+;; Return the maximum of the numeric arguments.
 (define (max x . args)
   (letrec ((iter
             (lambda (best args)
@@ -43,6 +50,7 @@
                       (iter best rest)))))))
     (iter x args)))
 
+;; Return the minimum of the numeric arguments.
 (define (min x . args)
   (letrec ((iter
             (lambda (best args)
