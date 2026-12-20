@@ -231,6 +231,9 @@ var schemeEvalBuiltins = []Builtin{
 					} else {
 						kind = env.Intern("variable")
 					}
+					if len(sym.Comment) > 0 {
+						doc = String(sym.Comment)
+					}
 				}
 				result.Add(NewPair(env.Intern("kind"), kind))
 				result.Add(NewPair(env.Intern("doc"), doc))

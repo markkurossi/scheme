@@ -77,6 +77,7 @@
     (scheme::init-library library #t)
     library))
 
+;; Contains all loaded libraries and their initialization status.
 (define scheme::libraries
   '(
     ((rnrs base) (6)            () initialized)

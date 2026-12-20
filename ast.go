@@ -123,7 +123,7 @@ func (ast *ASTDefine) Bytecode(lib *Library) error {
 	if err != nil {
 		return err
 	}
-	return lib.define(ast.From, ast.Name, ast.Flags)
+	return lib.define(ast.From, ast.Name, ast.Flags, ast.Comment)
 }
 
 // ASTSet implements (set name value).
@@ -490,7 +490,7 @@ func (ast *ASTLambda) Bytecode(lib *Library) error {
 		Comment:     ast.Comment,
 	})
 	if ast.Define {
-		err := lib.define(ast.From, ast.Name, ast.Flags)
+		err := lib.define(ast.From, ast.Name, ast.Flags, "")
 		if err != nil {
 			return err
 		}
@@ -904,7 +904,9 @@ func (ast *ASTPragma) Bytecode(lib *Library) error {
 	return nil
 }
 
-func (lib *Library) define(loc Locator, name *Symbol, flags Flags) error {
+func (lib *Library) define(loc Locator, name *Symbol, flags Flags,
+	comment string) error {
+
 	export, ok := lib.exported[name.Name]
 	if ok {
 		export.id = name
@@ -912,6 +914,7 @@ func (lib *Library) define(loc Locator, name *Symbol, flags Flags) error {
 
 	instr := lib.addInstr(loc, OpDefine, nil, int(flags))
 	instr.Sym = lib.env.Intern(name.Name)
+	instr.Sym.Comment = comment
 
 	return nil
 }
