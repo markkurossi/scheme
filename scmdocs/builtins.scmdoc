@@ -25,17 +25,16 @@
 ;; Returns #t if z is an inexact number, and #f if it is exact.
 (define (inexact?))
 
-;; Numeric equality primitive. Returns #t when all supplied numbers
-;; are numerically equal; otherwise returns #f.
-(define (scheme::=))
+;; Compares the two numeric arguments for equality.
+(define (scheme::= z1 z2))
 
-;; Numeric ordering primitive. Returns #t when its real-number
-;; arguments are in strictly increasing order; otherwise returns #f.
-(define (scheme::<))
+;; Tests if the first numeric argument z1 is smaller than the second
+;; argument z2.
+(define (scheme::< z1 z2))
 
-;; Numeric ordering primitive. Returns #t when its real-number
-;; arguments are in strictly decreasing order; otherwise returns #f.
-(define (scheme::>))
+;; Tests if the first numeric argument z1 is greater than the second
+;; argument z2.
+(define (scheme::> z1 z2))
 
 ;; Returns #t if z is numerically equal to zero; otherwise returns #f.
 (define (zero?))
@@ -50,19 +49,15 @@
 ;; returns the additive identity 0.
 (define (+))
 
-;; Numeric multiplication primitive. Returns the product of its
-;; numeric arguments. With no arguments, returns the multiplicative
-;; identity 1.
-(define (scheme::*))
+;; Multiplies two numeric operands and returns their product.
+(define (scheme::* z1 z2))
 
 ;; With one argument, returns its negation. With two or more
 ;; arguments, subtracts each subsequent argument from the first.
 (define (-))
 
-;; Numeric division primitive. With one argument, returns its
-;; reciprocal; with multiple arguments, divides the first argument by
-;; each subsequent argument.
-(define (scheme::/))
+;; Divides two numeric operands and returns their quotient.
+(define (scheme::/ z1 z2))
 
 ;; Returns the absolute value of the real number x.
 (define (abs))
@@ -107,9 +102,8 @@
 ;; Returns #t if obj is either #t or #f; otherwise returns #f.
 (define (boolean?))
 
-;; Boolean comparison primitive. Returns #t if all supplied arguments
-;; are booleans with the same value; otherwise returns #f.
-(define (scheme::boolean=?))
+;; Compares two boolean arguments for equality.
+(define (scheme::boolean=? bool1 bool2))
 
 ;; Returns #t if obj1 and obj2 are equivalent according to Scheme eqv?
 ;; semantics; otherwise returns #f.
@@ -135,18 +129,15 @@
 ;; exception if n is not a valid Unicode scalar value.
 (define (integer->char))
 
-;; Character comparison primitive. Returns #t if all supplied
-;; characters are equal; otherwise returns #f.
-(define (scheme::char=?))
+;; Compares two character arguments for equality.
+(define (scheme::char=? char1 char2))
 
-;; Character comparison primitive. Returns #t if the supplied
-;; characters are in strictly increasing code-point order; otherwise
-;; returns #f.
-(define (scheme::char<?))
+;; Tests if the first character argument char1 is smaller than the
+;; second argument char2.
+(define (scheme::char<? char1 char2))
 
-;; Character comparison primitive. Returns #t if the supplied
-;; characters are in strictly decreasing code-point order; otherwise
-;; returns #f.
+;; Tests if the first character argument char1 is greater than the
+;; second argument char2.
 (define (scheme::char>?))
 
 ;; Go Scheme debugging extension. Prints the current evaluation
@@ -223,7 +214,7 @@
 
 ;; Returns a newly allocated bytevector containing a copy of the
 ;; specified bytevector or selected range.
-(define (bytevector-copy!))
+(define (bytevector-copy))
 
 ;; Returns the unsigned octet at index k of bytevector bv, as an exact
 ;; integer from 0 through 255.
@@ -482,7 +473,7 @@
 
 ;; Returns a newly allocated string containing the supplied characters
 ;; in order.
-(define (string->number))
+(define (string char...))
 
 ;; Returns the number of characters in string, not its number of
 ;; encoded bytes.
@@ -491,16 +482,15 @@
 ;; Returns the character at index k of string.
 (define (string-ref))
 
-;; String comparison primitive. Returns #t if all supplied strings are
-;; equal; otherwise returns #f.
-(define (scheme::string=?))
+;; Compares the two string arguments for equality.
+(define (scheme::string=? str1 str2))
 
-;; String comparison primitive. Returns #t if supplied strings are in
-;; strictly increasing lexicographic order; otherwise returns #f.
+;; Tests if the first string argument str1 is smaller than the second
+;; argument str2.
 (define (scheme::string<?))
 
-;; String comparison primitive. Returns #t if supplied strings are in
-;; strictly decreasing lexicographic order; otherwise returns #f.
+;; Tests if the first string argument str1 is greater than the second
+;; argument str2.
 (define (scheme::string>?))
 
 ;; Returns a newly allocated string containing the characters of
@@ -554,7 +544,7 @@
 
 ;; Returns a newly allocated vector containing the supplied objects in
 ;; order.
-(define (vector?))
+(define (vector obj...))
 
 ;; Returns the number of elements in vector.
 (define (vector-length))

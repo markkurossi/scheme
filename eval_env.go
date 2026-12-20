@@ -143,18 +143,20 @@ var libraries = []LibraryInfo{
 // EvalEnv implements the top-level Scheme environment (report
 // environment or a collection of imported libraries).
 type EvalEnv struct {
+	scm     *Scheme
 	macros  map[string]*Macro
 	symbols map[string]*Symbol
 }
 
-func NewEvalEnv() *EvalEnv {
+func NewEvalEnv(scm *Scheme) *EvalEnv {
 	return &EvalEnv{
+		scm:     scm,
 		macros:  make(map[string]*Macro),
 		symbols: make(map[string]*Symbol),
 	}
 }
 
-func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) {
+func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) error {
 	for _, lib := range libraries {
 		if !lib.Match(spec) {
 			continue
@@ -162,13 +164,17 @@ func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) {
 		for _, bins := range lib.Builtins {
 			for _, builtin := range bins {
 				if symbols == nil || symbols[builtin.Name] {
-					env.DefineBuiltin(builtin)
+					err := env.DefineBuiltin(builtin)
+					if err != nil {
+						return err
+					}
 				} else {
 					fmt.Printf("skipping %v\n", builtin.Name)
 				}
 			}
 		}
 	}
+	return nil
 }
 
 func (env *EvalEnv) String() string {
@@ -221,16 +227,27 @@ func (env *EvalEnv) Intern(name string) *Symbol {
 
 // DefineBuiltins defines the built-in functions, defined in the
 // argument array.
-func (env *EvalEnv) DefineBuiltins(builtins []Builtin) {
+func (env *EvalEnv) DefineBuiltins(builtins []Builtin) error {
 	for _, bi := range builtins {
-		env.DefineBuiltin(bi)
+		err := env.DefineBuiltin(bi)
+		if err != nil {
+			return err
+		}
 	}
+	return nil
 }
 
 // DefineBuiltin defines a built-in native function.
-func (env *EvalEnv) DefineBuiltin(builtin Builtin) {
+func (env *EvalEnv) DefineBuiltin(builtin Builtin) error {
 	if builtin.Return == nil {
-		panic(fmt.Sprintf("builtin %v: no return type defined", builtin.Name))
+		return fmt.Errorf("builtin %v: no return type defined", builtin.Name)
+	}
+	if len(builtin.Doc.Doc) == 0 && !env.scm.Params.NoScmdocs {
+		doc, ok := env.scm.scmdocs[builtin.Name]
+		if !ok {
+			return fmt.Errorf("no builtin documentation for %v", builtin.Name)
+		}
+		builtin.Doc = doc
 	}
 
 	var minArgs, maxArgs int
@@ -240,7 +257,7 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) {
 	for _, arg := range builtin.Args {
 		typ, name, err := types.Parse(arg)
 		if err != nil {
-			fmt.Printf("- %v %v: %v\n", builtin.Name, builtin.Args, err)
+			return fmt.Errorf("%v %v: %v\n", builtin.Name, builtin.Args, err)
 		}
 		usage = append(usage, &TypedName{
 			Name: name,
@@ -272,6 +289,7 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) {
 			Return:       builtin.Return,
 			Native:       builtin.Native,
 			Parametrizer: builtin.Parametrize,
+			Doc:          builtin.Doc,
 		},
 	}
 	sym := env.Intern(builtin.Name)
@@ -293,4 +311,6 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) {
 		}
 		as.Flags |= FlagDefined
 	}
+
+	return nil
 }

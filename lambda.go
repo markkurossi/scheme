@@ -110,7 +110,7 @@ type LambdaImpl struct {
 	Native       Native
 	Parametrizer Parametrize
 	Source       string
-	Comment      string
+	Doc          Scmdoc
 	Code         Code
 	MaxStack     int
 	PCMap        PCMap
@@ -286,7 +286,7 @@ type Builtin struct {
 	PartOf      string
 	Aliases     []string
 	Permissions Permissions
-	Description string
+	Doc         Scmdoc
 	Args        []string
 	Return      *types.Type
 	Flags       Flags

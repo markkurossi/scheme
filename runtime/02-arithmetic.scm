@@ -1,15 +1,21 @@
 ;;;
-;;; Copyright (c) 2023, 2025 Markku Rossi
+;;; Copyright (c) 2023-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
 
+;; Returns #t when all supplied numbers are numerically equal;
+;; otherwise returns #f.
 (define (= z1 z2 . rest)
   (scheme::compare scheme::= z1 z2 rest))
 
+;; Returns #t when its real-number arguments are in strictly
+;; increasing order; otherwise returns #f.
 (define (< x1 x2 . rest)
   (scheme::compare scheme::< x1 x2 rest))
 
+;; Returns #t when its real-number arguments are in strictly
+;; decreasing order; otherwise returns #f.
 (define (> x1 x2 . rest)
   (scheme::compare scheme::> x1 x2 rest))
 
@@ -49,6 +55,8 @@
                       (iter best rest)))))))
     (iter x args)))
 
+;; Returns the product of its numeric arguments. With no arguments,
+;; returns the multiplicative identity 1.
 (define (* . rest)
   (if (null? rest)
       1
@@ -59,6 +67,8 @@
                       (iter (scheme::* product (car rest)) (cdr rest))))))
         (iter (car rest) (cdr rest)))))
 
+;; With one argument, returns its reciprocal; with multiple arguments,
+;; divides the first argument by each subsequent argument.
 (define (/ z . rest)
   (if (null? rest)
       (scheme::/ 1 z)

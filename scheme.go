@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path"
+	"path/filepath"
 	"strings"
 
 	"github.com/markkurossi/scheme/pp"
@@ -35,6 +35,8 @@ type Scheme struct {
 
 	nextTypeVar    int
 	interactionEnv *EvalEnv
+
+	scmdocs map[string]Scmdoc
 
 	pc      int
 	sp      int
@@ -59,6 +61,10 @@ type Params struct {
 	// NoRuntime specifies if the Scheme-implemented runtime is
 	// initialized.
 	NoRuntime bool
+
+	// NoScmdocs specifies the the builtin function documentation is
+	// loaded.
+	NoScmdocs bool
 
 	// Do not warn when redefining global symbols.
 	NoWarnDefine bool
@@ -141,16 +147,27 @@ func New() (*Scheme, error) {
 // NewWithParams creates a new Scheme interpreter with the parameters.
 func NewWithParams(params Params) (*Scheme, error) {
 	scm := &Scheme{
-		Params:         params,
-		Stdin:          NewPort("stdin", os.Stdin),
-		Stdout:         NewPort("stdout", os.Stdout),
-		Stderr:         NewPort("stderr", os.Stderr),
-		stack:          make([]Value, 4096), // XXX initial stack depth
-		interactionEnv: NewEvalEnv(),
+		Params:  params,
+		Stdin:   NewPort("stdin", os.Stdin),
+		Stdout:  NewPort("stdout", os.Stdout),
+		Stderr:  NewPort("stderr", os.Stderr),
+		stack:   make([]Value, 4096), // XXX initial stack depth
+		scmdocs: make(map[string]Scmdoc),
+	}
+
+	if !scm.Params.NoScmdocs {
+		err := scm.LoadScmdocs("scmdocs")
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	// Empty import spec imports all builtins.
-	scm.interactionEnv.AddLibraries([]Value{}, nil)
+	scm.interactionEnv = NewEvalEnv(scm)
+	err := scm.interactionEnv.AddLibraries([]Value{}, nil)
+	if err != nil {
+		return nil, err
+	}
 
 	if !scm.Params.NoRuntime {
 		err := scm.loadRuntime("runtime")
@@ -181,7 +198,7 @@ func (scm *Scheme) loadRuntime(dir string) error {
 		if !strings.HasSuffix(name, ".scm") {
 			continue
 		}
-		file := path.Join(dir, name)
+		file := filepath.Join(dir, name)
 		scm.verbosef("%6d : %v\n", idx, file)
 		data, err := runtime.ReadFile(file)
 		if err != nil {

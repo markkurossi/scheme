@@ -7,13 +7,55 @@
 package scheme
 
 import (
+	"bytes"
+	"embed"
+	"fmt"
 	"io"
+	"path/filepath"
+	"strings"
 )
+
+// scmdocs holds scmdoc documentation of builtin functions.
+//
+//go:embed scmdocs/*.scmdoc
+var scmdocs embed.FS
 
 type Scmdoc struct {
 	Name string
 	Type string
 	Doc  string
+}
+
+func (scm *Scheme) LoadScmdocs(dir string) error {
+	entries, err := scmdocs.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	scm.verbosef("scmdocs:\n")
+	for idx, entry := range entries {
+		name := entry.Name()
+		if !strings.HasSuffix(name, ".scmdoc") {
+			continue
+		}
+		file := filepath.Join(dir, name)
+		scm.verbosef("%6d : %v\n", idx, file)
+		data, err := scmdocs.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		docs, err := ParseScmdoc(file, bytes.NewReader(data))
+		if err != nil {
+			return err
+		}
+		for name, doc := range docs {
+			_, ok := scm.scmdocs[name]
+			if ok {
+				return fmt.Errorf("documentation for %v already defined", name)
+			}
+			scm.scmdocs[name] = doc
+		}
+	}
+	return nil
 }
 
 func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
@@ -25,6 +67,10 @@ func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
 		v, err := sexp.Next()
 		if err == io.EOF {
 			return result, nil
+		}
+		pair, ok := v.(Pair)
+		if !ok {
+			continue
 		}
 		list, ok := ListValues(v)
 		if !ok {
@@ -44,10 +90,13 @@ func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
 		case "define":
 			name, ok := list[1].(*Symbol)
 			if ok {
-				result[name.Name] = Scmdoc{
+				err = addDoc(pair.From(), result, name.Name, Scmdoc{
 					Name: name.Name,
 					Type: "variable",
 					Doc:  sym.Comment,
+				})
+				if err != nil {
+					return nil, err
 				}
 				break
 			}
@@ -55,10 +104,13 @@ func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
 			if ok {
 				name, ok := pair.Car().(*Symbol)
 				if ok {
-					result[name.Name] = Scmdoc{
+					err = addDoc(pair.From(), result, name.Name, Scmdoc{
 						Name: name.Name,
 						Type: "procedure",
 						Doc:  sym.Comment,
+					})
+					if err != nil {
+						return nil, err
 					}
 				}
 			}
@@ -66,12 +118,31 @@ func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
 		case "define-constant":
 			name, ok := list[1].(*Symbol)
 			if ok {
-				result[name.Name] = Scmdoc{
+				err = addDoc(pair.From(), result, name.Name, Scmdoc{
 					Name: name.Name,
 					Type: "constant",
 					Doc:  sym.Comment,
+				})
+				if err != nil {
+					return nil, err
 				}
 			}
 		}
 	}
+}
+
+func addDoc(loc Point, result map[string]Scmdoc, name string,
+	doc Scmdoc) error {
+
+	_, ok := result[name]
+	if ok {
+		var prefix string
+		if loc.Line > 0 {
+			prefix = fmt.Sprintf("%v: ", loc.String())
+		}
+		return fmt.Errorf("%vdocumentation for %v already defined",
+			prefix, name)
+	}
+	result[name] = doc
+	return nil
 }

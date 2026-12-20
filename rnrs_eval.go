@@ -28,7 +28,7 @@ var rnrsEvalBuiltins = []Builtin{
 		Args:   []string{"obj..."},
 		Return: types.Env,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
-			return NewEvalEnv(), nil
+			return NewEvalEnv(scm), nil
 		},
 	},
 	{
@@ -221,7 +221,7 @@ var schemeEvalBuiltins = []Builtin{
 				switch v := sym.Global.(type) {
 				case *Lambda:
 					kind = env.Intern("procedure")
-					doc = String(v.Impl.Comment)
+					doc = String(v.Impl.Doc.Doc)
 					sig = String(v.Impl.Signature(false))
 				default:
 					if sym.Flags&FlagConst != 0 {

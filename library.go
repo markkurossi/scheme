@@ -264,11 +264,13 @@ func (lib *Library) Compile(typeInfer bool) (Value, error) {
 				Return:   t.Return,
 				Captures: def.Captures,
 				Source:   lib.Source,
-				Comment:  def.Comment,
 				Code:     lib.Init[def.Start:def.End],
 				MaxStack: def.Env.Stats.MaxStack,
 				PCMap:    pcmap,
 				Body:     def.Body,
+				Doc: Scmdoc{
+					Doc: def.Comment,
+				},
 			}
 
 		case OpIf, OpIfNot, OpJmp:
