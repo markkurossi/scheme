@@ -301,15 +301,8 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) error {
 	for _, alias := range builtin.Aliases {
 		as := env.Intern(alias)
 		as.GlobalType = sym.GlobalType
-		as.Global = &Lambda{
-			Impl: &LambdaImpl{
-				Name:   alias,
-				Args:   args,
-				Return: builtin.Return,
-				Native: builtin.Native,
-			},
-		}
-		as.Flags |= FlagDefined
+		as.Global = sym.Global
+		as.Flags = sym.Flags
 	}
 
 	return nil
