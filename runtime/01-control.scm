@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2022-2025 Markku Rossi
+;;; Copyright (c) 2022-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -17,11 +17,19 @@
        (name init ...)))
     ))
 
-(define-constant (apply proc arg . args)
-  (if (null? args)
+;; Rest-args must be a list. Proc should accept n arguments, where n
+;; is number of args plus the length of rest-args.  The apply
+;; procedure calls proc with the elements of the list (append (list
+;; arg1 ...) rest-args) as the actual arguments.
+;;
+;; If a call to apply occurs in a tail context, the call to proc
+;; is also in a tail context.
+(define-constant (apply proc arg . rest-args)
+  (if (null? rest-args)
       (scheme::apply proc arg)
-      (scheme::apply proc (append (list arg) args))))
+      (scheme::apply proc (append (list arg) rest-args))))
 
+;; Returns a list containing the first element of each list in lists.
 (define (scheme::list-heads lists)
   (letrec ((heads
             (lambda (head tail lists)
@@ -35,6 +43,7 @@
                     (heads head tail (cdr lists)))))))
     (heads '() '() lists)))
 
+;; Returns a list containing the tail of each list in lists.
 (define (scheme::list-tails lists)
   (letrec ((tails
             (lambda (head tail lists)
@@ -48,6 +57,16 @@
                     (tails head tail (cdr lists)))))))
     (tails '() '() lists)))
 
+;; The lists should all have the same length. Proc should accept as
+;; many arguments as there are lists and return a single value. Proc
+;; should not mutate any of the lists.
+;;
+;; The map procedure applies proc element-wise to the elements of the
+;; lists and returns a list of the results, in order. Proc is always
+;; called in the same dynamic environment as map itself. The order in
+;; which proc is applied to the elements of the lists is
+;; unspecified. If multiple returns occur from map, the values
+;; returned by earlier returns are not mutated.
 (define (map f . lists)
   (letrec ((turtle '())
            (iter
@@ -72,6 +91,14 @@
                         (scheme::list-tails lists))))))))
     (iter #t '() '() lists)))
 
+;; The lists should all have the same length. Proc should accept as
+;; many arguments as there are lists. Proc should not mutate any of
+;; the lists.
+;;
+;; The for-each procedure applies proc element-wise to the elements of
+;; the lists for its side eﬀects, in order from the first elements to
+;; the last. Proc is always called in the same dynamic environment as
+;; for-each
 (define (for-each f . lists)
   (letrec ((turtle '())
            (iter

@@ -92,6 +92,10 @@
     ((srfi 28) (2002 6 25)      () initialized)
     ))
 
+;; Initializes all imported libraries, recursively loading and
+;; initializing any dependencies that have not yet been initialized.
+;; If init-self is #t, the library itself is also initialized;
+;; otherwise, only its imported libraries are initialized.
 (define (scheme::init-library library init-self)
   (letrec ((main?
             (lambda (name)

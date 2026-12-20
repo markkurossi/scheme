@@ -13,6 +13,14 @@
 ;; syntactically correct expression, then eval raises an exception.
 (define (eval expr env) ((scheme::eval expr env)))
 
+;; The specs must be datums representing a library ⟨import spec⟩. The
+;; environment procedure returns an environment corresponding to
+;; specs.
+;;
+;; The bindings of the environment represented by the specifier are
+;; immutable: If eval is applied to an expression that is determined
+;; to contain an assignment to one of the variables of the
+;; environment, then eval must raise an exception.
 (define (environment . specs)
   (letrec ((make
                (lambda (env specs)
