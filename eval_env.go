@@ -257,7 +257,7 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) error {
 	for _, arg := range builtin.Args {
 		typ, name, err := types.Parse(arg)
 		if err != nil {
-			return fmt.Errorf("%v %v: %v\n", builtin.Name, builtin.Args, err)
+			return fmt.Errorf("%v %v: %v", builtin.Name, builtin.Args, err)
 		}
 		usage = append(usage, &TypedName{
 			Name: name,

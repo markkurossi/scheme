@@ -4,6 +4,7 @@
 ;;; All rights reserved.
 ;;;
 
+;; Defines the Go Scheme library load path.
 (define load-path (list "/opt/scheme/share/lib"))
 
 (let ((gohome (getenv "GOHOME"))
@@ -17,6 +18,9 @@
 
 ;; (display "load-path=") (display load-path) (newline)
 
+;; Loads the specified library. The library is searched for in the
+;; directories listed in load-path. Before the library is initialized,
+;; all its imported libraries are loaded and initialized.
 (define (load-library name)
   (letrec ((name-string-list (map (lambda (obj)
                                     (cond
@@ -65,6 +69,8 @@
            )
     (iter load-path)))
 
+;; Loads and evaluates the Scheme expressions in the specified source
+;; file. Returns the resulting Scheme library object.
 (define (load filename)
   (let* ((stack (scheme::stack-trace))
          (library (scheme::load (caadr stack) filename)))

@@ -351,11 +351,11 @@ var schemeIOSimpleBuiltins = []Builtin{
 	{
 		Name:   "port-filename",
 		Args:   []string{"port"},
-		Return: types.Port,
+		Return: types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			port, ok := args[0].(*Port)
 			if !ok {
-				return nil, fmt.Errorf("invalid port: %v", args[0])
+				return Boolean(ok), nil
 			}
 			return String(port.Name), nil
 		},

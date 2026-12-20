@@ -67,8 +67,8 @@
                       (iter (scheme::* product (car rest)) (cdr rest))))))
         (iter (car rest) (cdr rest)))))
 
-;; With one argument, returns its reciprocal; with multiple arguments,
-;; divides the first argument by each subsequent argument.
+;; With one argument, returns its reciprocal; with multiple numeric
+;; arguments, divides the first argument by each subsequent argument.
 (define (/ z . rest)
   (if (null? rest)
       (scheme::/ 1 z)
