@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2023-2025 Markku Rossi
+;;; Copyright (c) 2023-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -38,6 +38,10 @@
 (define (cdddar x) (cdr (cdr (cdr (car x)))))
 (define (cddddr x) (cdr (cdr (cdr (cdr x)))))
 
+;; Applies the binary comparison predicate pred to each adjacent pair
+;; of operands, starting with x1 and x2 and continuing through the
+;; elements of rest. Stops at the first pair for which pred returns
+;; #f. Returns #t if all comparisons succeed, or #f otherwise.
 (define (scheme::compare pred x1 x2 rest)
   (if (pred x1 x2)
       (if (null? rest)

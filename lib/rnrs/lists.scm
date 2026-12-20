@@ -1,5 +1,5 @@
 ;;;
-;;; Copyright (c) 2023-2025 Markku Rossi
+;;; Copyright (c) 2023-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -11,6 +11,12 @@
           assp assoc assv assq)
   (import (rnrs base))
 
+  ;; Proc should accept one argument and return a single value. Proc
+  ;; should not mutate list. The find procedure applies proc to the
+  ;; elements of list in order. If proc returns a true value for an
+  ;; element, find immediately returns that element. If proc returns
+  ;; #f for all elements of the list, find returns #f. Proc is always
+  ;; called in the same dynamic environment as find itself.
   (define (find proc list)
     (letrec ((turtle '())
              (iter
@@ -33,6 +39,15 @@
   ;; XXX  for-all
   ;; XXX  exists
 
+  ;; Proc should accept one argument and return a single value. Proc
+  ;; should not mutate list.
+  ;;
+  ;; The filter procedure applies proc to each element of list and
+  ;; returns a list of the elements of list for which proc returned a
+  ;; true value.  Proc is always called in the same dynamic
+  ;; environment as filter itself. If multiple returns occur from
+  ;; filter, the return values returned by earlier returns are not
+  ;; mutated.
   (define (filter proc list)
     (remp (lambda (item) (not (proc item))) list))
 

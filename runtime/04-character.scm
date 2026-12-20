@@ -19,8 +19,12 @@
 (define (char>? char1 char2 . rest)
   (scheme::compare scheme::char>? char1 char2 rest))
 
+;; Returns #t if the supplied characters are in nondecreasing
+;; lexicographic order; otherwise returns #f.
 (define (char<=? char1 char2 . rest)
   (scheme::compare (lambda (x y) (not (scheme::char>? x y))) char1 char2 rest))
 
+;; Returns #t if the supplied characters are in nonincreasing
+;; lexicographic order; otherwise returns #f.
 (define (char>=? char1 char2 . rest)
   (scheme::compare (lambda (x y) (not (scheme::char<? x y))) char1 char2 rest))
