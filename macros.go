@@ -20,6 +20,7 @@ type Macro struct {
 	Variables   map[string]*Symbol
 	SyntaxRules []*SyntaxRule
 	nextSymbol  int
+	Comment     string
 }
 
 // NextSymbol returns the next unused symbol name for the macro.
@@ -204,6 +205,7 @@ func (p *Parser) macroExpand(value Value) (Value, bool, error) {
 					if err != nil {
 						return nil, false, v.Errorf("macro '%v': %v", sym, err)
 					}
+					macro.Comment = sym.Comment
 					_, ok = p.env.macros[macro.Symbol.Name]
 					if ok {
 						return nil, false, list[1].Errorf("macro %v redefined",

@@ -84,6 +84,9 @@ var schemeEvalBuiltins = []Builtin{
 				return nil, fmt.Errorf("invalid environment: %v", args[1])
 			}
 			var symbols []*Symbol
+			for _, macro := range env.macros {
+				symbols = append(symbols, macro.Symbol)
+			}
 			for _, sym := range env.symbols {
 				symbols = append(symbols, sym)
 			}
@@ -202,21 +205,26 @@ var schemeEvalBuiltins = []Builtin{
 			}
 
 			var result ListBuilder
-			_, ok = env.macros[id.Name]
+
+			var name Value = Boolean(false)
+			var kind Value = Boolean(false)
+			var doc Value = Boolean(false)
+			var sig Value = Boolean(false)
+
+			macro, ok := env.macros[id.Name]
 			if ok {
-				result.Add(NewPair(env.Intern("name"), id))
-				result.Add(NewPair(env.Intern("kind"), env.Intern("syntax")))
+				name = id
+				kind = env.Intern("syntax")
+				if len(macro.Comment) > 0 {
+					doc = String(macro.Comment)
+				}
 			} else {
 				sym, ok := env.symbols[id.Name]
 				if !ok || sym.Flags&FlagDefined == 0 {
 					return Boolean(false), nil
 				}
 
-				result.Add(NewPair(env.Intern("name"), sym))
-
-				var kind *Symbol
-				var doc Value = Boolean(false)
-				var sig Value = Boolean(false)
+				name = sym
 
 				switch v := sym.Global.(type) {
 				case *Lambda:
@@ -235,10 +243,11 @@ var schemeEvalBuiltins = []Builtin{
 						doc = String(sym.Comment)
 					}
 				}
-				result.Add(NewPair(env.Intern("kind"), kind))
-				result.Add(NewPair(env.Intern("doc"), doc))
-				result.Add(NewPair(env.Intern("signature"), sig))
 			}
+			result.Add(NewPair(env.Intern("name"), name))
+			result.Add(NewPair(env.Intern("kind"), kind))
+			result.Add(NewPair(env.Intern("doc"), doc))
+			result.Add(NewPair(env.Intern("signature"), sig))
 
 			return result.B(), nil
 		},
