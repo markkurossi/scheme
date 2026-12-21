@@ -6,8 +6,11 @@
 ;;;
 
 (library (scheme help (1 0))
-  (export scheme::help::topics)
+  (export help scheme::help::topics)
   (import (rnrs base) (rnrs lists) (srfi 28))
+
+  (define (help . args)
+    (apply scheme::help::topics (cons #f (map any->string args))))
 
   (define (scheme::help::topics verbose . args)
     (for-each scheme::help::topic args))
