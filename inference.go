@@ -1879,7 +1879,7 @@ func (ast *ASTCond) Inferred(env *InferEnv) error {
 		if choice.Func != nil {
 			err := choice.Func.Inferred(env)
 			if err != nil {
-				return nil
+				return err
 			}
 		}
 		for _, expr := range choice.Exprs {
