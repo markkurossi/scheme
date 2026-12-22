@@ -1340,7 +1340,7 @@ var numberBuiltins = []Builtin{
 				return Int(math.Sqrt(float64(v))), nil
 
 			case Float:
-				return Int(math.Sqrt(float64(v))), nil
+				return Float(math.Sqrt(float64(v))), nil
 
 			case *BigInt:
 				return &BigInt{
