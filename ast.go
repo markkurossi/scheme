@@ -458,6 +458,8 @@ type ASTLambda struct {
 	Define      bool
 	Flags       Flags
 	Comment     string
+
+	inferComplete bool
 }
 
 func (ast *ASTLambda) String() string {

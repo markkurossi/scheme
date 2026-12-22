@@ -1684,6 +1684,7 @@ func (ast *ASTLambda) Infer(env *InferEnv) (*InferBranch, *InferTypes, error) {
 	env.inferer.Debugf(ast, "\u03bb: type    : %v\n", lambdaType)
 	env.inferer.Debugf(ast, "\u03bb: inferred: %v\n", env.inferer.inferred)
 
+	ast.inferComplete = true
 	ast.Inferred(env)
 
 	if ast.Define {
@@ -1703,7 +1704,13 @@ func (ast *ASTLambda) Inferred(env *InferEnv) error {
 	for _, item := range ast.Body {
 		err := item.Inferred(env)
 		if err != nil {
-			return err
+			if ast.inferComplete {
+				// Return error only if we have inferred this
+				// lambda. Recursive definitions can call Inferred()
+				// while we are still inferring this ast and this
+				// error is premature.
+				return err
+			}
 		}
 	}
 	ast.t = env.Inferred().Apply(ast.t)
@@ -1888,6 +1895,9 @@ func (ast *ASTCond) Inferred(env *InferEnv) error {
 				return err
 			}
 		}
+	}
+	if ast.it == nil {
+		return errf(ast, "missing inferred types for cond")
 	}
 	ast.t = ast.it.Type()
 	return nil
