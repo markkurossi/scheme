@@ -38,14 +38,29 @@ func NewError(err error) *Error {
 	}
 }
 
-// SetLocation sets the error's source code location.
-func (v *Error) SetLocation(source string, line int) {
+// NewErrorf creates a new Scheme error with error message.
+func NewErrorf(format string, a ...interface{}) *Error {
+	return &Error{
+		msg: fmt.Sprintf(format, a...),
+	}
+}
+
+// HasLocation tests if the Scheme error has location information.
+func (v *Error) HasLocation() bool {
+	return len(v.loc) > 0
+}
+
+// SetLocation sets the error's sour`ce code location.
+func (v *Error) SetLocation(source string, line, col int) {
 	if len(source) == 0 && line == 0 {
 		return
 	}
 	v.loc = source
 	if line > 0 {
 		v.loc += fmt.Sprintf(":%v", line)
+		if col > 0 {
+			v.loc += fmt.Sprintf(":%v", col)
+		}
 	}
 }
 
@@ -543,20 +558,16 @@ func (scm *Scheme) Apply(lambda Value, args []Value) (Value, error) {
 
 						goto call
 					}
-					schemeErr, ok := err.(*Error)
-					if ok {
-						// Error from the `error' precedure.
+
+					// Convert Go error to Scheme error.
+					schemeErr := NewError(err)
+					if !schemeErr.HasLocation() {
 						source, line, err2 := scm.Location()
 						if err2 == nil {
-							schemeErr.SetLocation(source, line)
-						}
-					} else {
-						if len(lambda.Impl.Name) != 0 {
-							err = scm.VMErrorf("%s: %v", lambda.Impl.Name, err)
-						} else {
-							err = scm.VMErrorf("%v", err)
+							schemeErr.SetLocation(source, line, 0)
 						}
 					}
+					err = schemeErr
 					goto errorHandler
 				}
 				scm.sp = scm.fp
@@ -960,15 +971,14 @@ func (scm *Scheme) VMWarningf(format string, a ...interface{}) {
 
 // VMErrorf creates a virtual machine error.
 func (scm *Scheme) VMErrorf(format string, a ...interface{}) error {
-	msg := fmt.Sprintf(format, a...)
+	result := NewErrorf(format, a...)
 
 	source, line, err := scm.Location()
 	if err != nil || len(source) == 0 {
-		return errors.New(msg)
-	} else if line == 0 {
-		return fmt.Errorf("%s: \u22a5 %s", source, msg)
+		return result
 	}
-	return fmt.Errorf("%s:%v: \u22a5 %s", source, line, msg)
+	result.SetLocation(source, line, 0)
+	return result
 }
 
 func (scm *Scheme) popToplevel() *Frame {
@@ -1208,7 +1218,7 @@ var vmBuiltins = []Builtin{
 			}
 			source, line, err2 := scm.Location()
 			if err2 == nil {
-				err.SetLocation(source, line)
+				err.SetLocation(source, line, 0)
 			}
 			return nil, err
 		},

@@ -100,10 +100,12 @@ func isTagged(msg string) bool {
 // Errorf implements Locator.Errorf.
 func (p Point) Errorf(format string, a ...interface{}) error {
 	msg := fmt.Sprintf(format, a...)
-	if isTagged(msg) {
-		return fmt.Errorf("%s: %s", p, msg)
+	if !isTagged(msg) {
+		msg = fmt.Sprintf("\u2260 %s", msg)
 	}
-	return fmt.Errorf("%s: \u2260 %s", p, msg)
+	result := NewErrorf("%s", msg)
+	result.SetLocation(p.Source, p.Line, p.Col)
+	return result
 }
 
 // Warningf implements Locator.Warningf.
@@ -171,8 +173,9 @@ type Token struct {
 
 // Errorf returns an error with the token location information.
 func (t *Token) Errorf(format string, a ...interface{}) error {
-	msg := fmt.Sprintf(format, a...)
-	return fmt.Errorf("%s: %s", t.From, msg)
+	result := NewErrorf(format, a...)
+	result.SetLocation(t.From.Source, t.From.Line, t.From.Col)
+	return result
 }
 
 // Equal tests if the argument token is equal to this token.
@@ -268,7 +271,9 @@ func NewLexer(source string, in io.Reader) *Lexer {
 
 func (l *Lexer) errf(format string, a ...interface{}) error {
 	msg := fmt.Sprintf(format, a...)
-	return fmt.Errorf("%s: \u2260 %s", l.point, msg)
+	result := NewErrorf("\u2260 %s", msg)
+	result.SetLocation(l.point.Source, l.point.Line, l.point.Col)
+	return result
 }
 
 // ReadRune reads the next input rune.

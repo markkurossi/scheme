@@ -19,10 +19,12 @@ const symInferer = "\u22a2"
 
 func errf(ast AST, format string, a ...interface{}) error {
 	msg := fmt.Sprintf(format, a...)
-	if ast.Locator() == nil {
-		return fmt.Errorf("%s %s", symInferer, msg)
+	result := NewErrorf("%v %v", symInferer, msg)
+	if ast.Locator() != nil {
+		from := ast.Locator().From()
+		result.SetLocation(from.Source, from.Line, from.Col)
 	}
-	return ast.Locator().From().Errorf("%s %s", symInferer, msg)
+	return result
 }
 
 // Inferer implements type inference.

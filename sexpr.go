@@ -83,8 +83,10 @@ func (p *SexprParser) SetTo(point Point) {
 
 // Errorf implements Locator.Errorf.
 func (p *SexprParser) Errorf(format string, a ...interface{}) error {
-	msg := fmt.Sprintf(format, a...)
-	return fmt.Errorf("%s: %s", p.From(), msg)
+	result := NewErrorf(format, a...)
+	from := p.From()
+	result.SetLocation(from.Source, from.Line, from.Col)
+	return result
 }
 
 // Warningf implements Locator.Warningf.
