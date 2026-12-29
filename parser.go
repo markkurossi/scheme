@@ -163,6 +163,18 @@ func (p *Parser) nextSexpr(sexpr SexprSource) (Value, error) {
 		if err != nil {
 			return nil, err
 		}
+		// Do not macro-expand quoted forms.
+		pair, ok := v.(Pair)
+		if ok {
+			sym, ok := pair.Car().(*Symbol)
+			if ok {
+				switch sym.Name {
+				case "quote", "quasiquote":
+					return v, nil
+				}
+			}
+		}
+
 		v, skip, err := p.macroExpand(v)
 		if err != nil {
 			return nil, err
