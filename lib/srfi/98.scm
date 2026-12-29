@@ -1,6 +1,6 @@
 ;;; -*- compile-command: "scheme vet"; -*-
 ;;;
-;;; Copyright (c) 2025 Markku Rossi
+;;; Copyright (c) 2025-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -12,9 +12,25 @@
   (export get-environment-variable get-environment-variables)
   (import (rnrs programs))
 
+  ;; Returns the value of the named environment variable as a string,
+  ;; or #f if the named environment variable is not found. The name
+  ;; argument is expected to be a string. get-environment-variable may
+  ;; use locale-setting information to encode the name and decode the
+  ;; value of the environment variable. If get-environment-variable
+  ;; can't decode the value, get-environment-variable may raise an
+  ;; exception.
+  ;;
+  ;;  (get-environment-variable "PATH")
+  ;;  => "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin"
   (define (get-environment-variable name)
     (getenv name))
 
+  ;; Returns names and values of all the environment variables as an
+  ;; a-list. The same decoding considerations as for
+  ;; get-environment-variable apply.
+  ;;
+  ;;  (get-environment-variables)
+  ;;  => (("PATH" . "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin") ("USERNAME" . "taro"))
   (define (get-environment-variables)
     (env->alist))
   )

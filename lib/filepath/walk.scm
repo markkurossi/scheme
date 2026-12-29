@@ -1,6 +1,6 @@
 ;;; -*- compile-command: "scheme vet"; -*-
 ;;;
-;;; Copyright (c) 2025 Markku Rossi
+;;; Copyright (c) 2025-2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -9,6 +9,9 @@
   (export walk)
   (import (rnrs base))
 
+  ;; Walk recursively traverses the directory tree rooted at root,
+  ;; calling fn with the path of each file found. Directories are
+  ;; traversed recursively; directory paths are not passed to fn.
   (define (walk root fn)
     (letrec ((process-dir
               (lambda (directories directory files)

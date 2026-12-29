@@ -1,6 +1,6 @@
 ;;; -*- compile-command: "scheme vet"; -*-
 ;;;
-;;; Copyright (c) 2025 Markku Rossi
+;;; Copyright (c) 2025, 2026 Markku Rossi
 ;;;
 ;;; All rights reserved.
 ;;;
@@ -11,6 +11,13 @@
   (export string-pad string-pad-right string-join)
   (import (rnrs base))
 
+  ;; Build a string of length len comprised of s padded on the left by
+  ;; as many occurrences of the character char as needed. If s has
+  ;; more than len chars, it is truncated on the left to length
+  ;; len. Char defaults to #\space.
+  ;;
+  ;; If len <= end-start, the returned value is allowed to share
+  ;; storage with s, or be exactly s (if len = end-start).
   (define (string-pad s len . args)
     (let ((l (string-length s))
           (ch #\space))
@@ -20,6 +27,13 @@
           (substring s (- l len) l)
           (string-append (make-string (- len l) ch) s))))
 
+  ;; Build a string of length len comprised of s padded on the right
+  ;; by as many occurrences of the character char as needed. If s has
+  ;; more than len chars, it is truncated on the right to length
+  ;; len. Char defaults to #\space.
+  ;;
+  ;; If len <= end-start, the returned value is allowed to share
+  ;; storage with s, or be exactly s (if len = end-start).
   (define (string-pad-right s len . args)
     (let ((l (string-length s))
           (ch #\space))
@@ -29,6 +43,27 @@
           (substring s 0 len)
           (string-append s (make-string (- len l) ch)))))
 
+  ;; This procedure is a simple unparser --- it pastes strings
+  ;; together using the delimiter string.
+  ;;
+  ;; The grammar argument is a symbol that determines how the
+  ;; delimiter is used, and defaults to 'infix.
+  ;;
+  ;; - 'infix means an infix or separator grammar: insert the
+  ;;   delimiter between list elements. An empty list will produce an
+  ;;   empty string -- note, however, that parsing an empty string
+  ;;   with an infix or separator grammar is ambiguous. Is it an empty
+  ;;   list, or a list of one element, the empty string?
+  ;; - 'strict-infix means the same as 'infix, but will raise an error
+  ;;   if given an empty list.
+  ;; - 'suffix means a suffix or terminator grammar: insert the
+  ;;   delimiter after every list element. This grammar has no
+  ;;   ambiguities.
+  ;; - 'prefix means a prefix grammar: insert the delimiter before
+  ;;   every list element. This grammar has no ambiguities.
+  ;;
+  ;; The delimiter is the string used to delimit elements; it defaults
+  ;; to a single space " ".
   (define (string-join strings . args)
     (letrec ((iter-infix
               (lambda (strings separator result)
