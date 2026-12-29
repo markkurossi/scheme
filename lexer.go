@@ -610,6 +610,7 @@ func (l *Lexer) Get() (*Token, error) {
 	}
 }
 
+// Comment returns the comment lines preceding the point before.
 func (l *Lexer) Comment(before Point) []string {
 	if l.lastComment.Empty() || l.lastComment.End.Line+1 != before.Line {
 		return nil

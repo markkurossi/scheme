@@ -15,6 +15,7 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+// LibraryInfo defines Scheme library with builtin functions.
 type LibraryInfo struct {
 	Name     []string
 	Builtins [][]Builtin
@@ -24,6 +25,7 @@ func (lib LibraryInfo) String() string {
 	return fmt.Sprintf("(%s)", strings.Join(lib.Name, " "))
 }
 
+// Match tests if library matches the input spec.
 func (lib *LibraryInfo) Match(spec []Value) bool {
 	for i, v := range spec {
 		if i >= len(lib.Name) {
@@ -148,6 +150,7 @@ type EvalEnv struct {
 	symbols map[string]*Symbol
 }
 
+// NewEvalEnv creates a new environment.
 func NewEvalEnv(scm *Scheme) *EvalEnv {
 	return &EvalEnv{
 		scm:     scm,
@@ -156,6 +159,8 @@ func NewEvalEnv(scm *Scheme) *EvalEnv {
 	}
 }
 
+// AddLibraries adds matching symbols from the library, specified by
+// spec.
 func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) error {
 	for _, lib := range libraries {
 		if !lib.Match(spec) {
@@ -191,23 +196,28 @@ func (env *EvalEnv) String() string {
 	return fmt.Sprintf("#<environment %v>", strings.Join(names, " "))
 }
 
+// Scheme implements Value.Scheme.
 func (env *EvalEnv) Scheme() string {
 	return fmt.Sprintf("#<environment %p>", env)
 }
 
+// Eq implements Value.Eq.
 func (env *EvalEnv) Eq(o Value) bool {
 	return env.Equal(o)
 }
 
+// Equal implements Value.Equal.
 func (env *EvalEnv) Equal(o Value) bool {
 	oenv, ok := o.(*EvalEnv)
 	return ok && env == oenv
 }
 
+// Type implements Value.Type.
 func (env *EvalEnv) Type() *types.Type {
 	return types.Env
 }
 
+// Unbox implements Value.Unbox.
 func (env *EvalEnv) Unbox() (Value, *types.Type) {
 	return env, env.Type()
 }

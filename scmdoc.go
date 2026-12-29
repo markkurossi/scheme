@@ -20,6 +20,7 @@ import (
 //go:embed scmdocs/*.scmdoc
 var scmdocs embed.FS
 
+// Scmdoc defines scheme symbol documentation.
 type Scmdoc struct {
 	Name    string
 	Type    string
@@ -27,6 +28,7 @@ type Scmdoc struct {
 	Library string
 }
 
+// LoadScmdocs loads Scheme documentation from the directory dir.
 func (scm *Scheme) LoadScmdocs(dir string) error {
 	entries, err := scmdocs.ReadDir(dir)
 	if err != nil {
@@ -59,6 +61,7 @@ func (scm *Scheme) LoadScmdocs(dir string) error {
 	return nil
 }
 
+// ParseScmdoc parses the Scheme documentation from in.
 func ParseScmdoc(source string, in io.Reader) (map[string]Scmdoc, error) {
 	sexp := NewSexprParser(source, in)
 
