@@ -80,8 +80,36 @@
 ;; Contains all loaded libraries and their initialization status.
 (define scheme::libraries
   '(
-    ((rnrs base) (6)            () initialized)
-    ((rnrs eval) (6)            () initialized)
+    ((rnrs base) (6)
+     (caar cadr cdar cddr
+           caaar caadr cadar caddr cdaar cdadr cddar cdddr
+           caaaar caaadr caadar caaddr cadaar cadadr caddar cadddr
+           cdaaar cdaadr cdadar cdaddr cddaar cddadr cdddar cddddr
+           scheme::compare
+
+           apply scheme::list-heads scheme::list-tails map for-each
+           let when unless do guard
+
+           = < > <= >= positive? negative? max min * /
+
+           boolean=?
+
+           char=? char<? char>? char<=? char=?
+
+           string=? string<? string>? string<=? string>=? string-for-each
+
+           list? list length append reverse list-tail list-ref
+
+           any->scheme any->string
+
+           load-path load-library load scheme::libraries scheme::init-library
+           )
+     initialized)
+
+    ((rnrs eval) (6)
+     (eval environment)
+     initialized)
+
     ((rnrs files) (6)           () initialized)
     ((rnrs io simple) (6)       () initialized)
     ((rnrs io ports) (6)        () initialized)
