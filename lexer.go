@@ -17,6 +17,8 @@ import (
 	"github.com/markkurossi/scheme/types"
 )
 
+const symSyntax = "\u2260"
+
 // TokenType specifies input token types.
 type TokenType int
 
@@ -101,7 +103,7 @@ func isTagged(msg string) bool {
 func (p Point) Errorf(format string, a ...interface{}) error {
 	msg := fmt.Sprintf(format, a...)
 	if !isTagged(msg) {
-		msg = fmt.Sprintf("\u2260 %s", msg)
+		msg = fmt.Sprintf("%s %s", symSyntax, msg)
 	}
 	result := NewErrorf("%s", msg)
 	result.SetLocation(p.Source, p.Line, p.Col)
@@ -114,7 +116,7 @@ func (p Point) Warningf(format string, a ...interface{}) {
 	if isTagged(msg) {
 		fmt.Printf("%s: warning: %s", p, msg)
 	} else {
-		fmt.Printf("%s: \u2260 warning: %s", p, msg)
+		fmt.Printf("%s: %s warning: %s", p, symSyntax, msg)
 	}
 }
 
@@ -124,7 +126,7 @@ func (p Point) Infof(format string, a ...interface{}) {
 	if isTagged(msg) {
 		fmt.Printf("%s: %s", p, msg)
 	} else {
-		fmt.Printf("%s: \u2260 %s", p, msg)
+		fmt.Printf("%s: %s %s", p, symSyntax, msg)
 	}
 }
 
@@ -271,7 +273,7 @@ func NewLexer(source string, in io.Reader) *Lexer {
 
 func (l *Lexer) errf(format string, a ...interface{}) error {
 	msg := fmt.Sprintf(format, a...)
-	result := NewErrorf("\u2260 %s", msg)
+	result := NewErrorf("%s %s", symSyntax, msg)
 	result.SetLocation(l.point.Source, l.point.Line, l.point.Col)
 	return result
 }
