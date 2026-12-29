@@ -117,6 +117,12 @@ var schemeEvalBuiltins = []Builtin{
 					return nil, fmt.Errorf("invalid environment: %v", args[1])
 				}
 			}
+			macro, ok := args[1].(*Macro)
+			if ok {
+				env.macros[sym.Name] = macro
+				return macro, nil
+			}
+
 			symbol, ok := env.symbols[sym.Name]
 			if !ok {
 				symbol = &Symbol{
@@ -153,6 +159,12 @@ var schemeEvalBuiltins = []Builtin{
 					return nil, fmt.Errorf("invalid environment: %v", args[1])
 				}
 			}
+			macro, ok := args[1].(*Macro)
+			if ok {
+				env.macros[sym.Name] = macro
+				return macro, nil
+			}
+
 			symbol, ok := env.symbols[sym.Name]
 			if !ok || symbol.Flags&FlagDefined == 0 {
 				return nil, fmt.Errorf("undefined symbol: %v", sym.Name)
@@ -179,6 +191,10 @@ var schemeEvalBuiltins = []Builtin{
 				if !ok {
 					return nil, fmt.Errorf("invalid environment: %v", args[1])
 				}
+			}
+			macro, ok := env.macros[sym.Name]
+			if ok {
+				return macro, nil
 			}
 			symbol, ok := env.symbols[sym.Name]
 			if !ok || symbol.Flags&FlagDefined == 0 {

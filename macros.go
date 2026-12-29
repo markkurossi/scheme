@@ -8,6 +8,8 @@ package scheme
 
 import (
 	"fmt"
+
+	"github.com/markkurossi/scheme/types"
 )
 
 // Macro implements scheme macros.
@@ -21,6 +23,39 @@ type Macro struct {
 	SyntaxRules []*SyntaxRule
 	nextSymbol  int
 	Comment     string
+}
+
+func (macro *Macro) String() string {
+	return fmt.Sprintf("#<macro %v>", macro.Symbol)
+}
+
+// Scheme implements Value.Scheme.
+func (macro *Macro) Scheme() string {
+	return fmt.Sprintf("#<macro %v>", macro.Symbol)
+}
+
+// Eq implements Value.Eq.
+func (macro *Macro) Eq(o Value) bool {
+	other, ok := o.(*Macro)
+	if !ok {
+		return false
+	}
+	return macro == other
+}
+
+// Equal implements Value.Equal.
+func (macro *Macro) Equal(o Value) bool {
+	return macro.Eq(o)
+}
+
+// Type implements Value.Type.
+func (macro *Macro) Type() *types.Type {
+	return types.None
+}
+
+// Unbox implements Value.Unbox.
+func (macro *Macro) Unbox() (Value, *types.Type) {
+	return macro, macro.Type()
 }
 
 // NextSymbol returns the next unused symbol name for the macro.

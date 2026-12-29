@@ -31,6 +31,7 @@ var (
 	_ Value = String("string")
 	_ Value = &Error{}
 	_ Value = &EvalEnv{}
+	_ Value = &Macro{}
 )
 
 // Value implements a Scheme value.
