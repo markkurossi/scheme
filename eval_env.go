@@ -164,7 +164,7 @@ func (env *EvalEnv) AddLibraries(spec []Value, symbols map[string]bool) error {
 		for _, bins := range lib.Builtins {
 			for _, builtin := range bins {
 				if symbols == nil || symbols[builtin.Name] {
-					err := env.DefineBuiltin(builtin)
+					err := env.DefineBuiltin(lib.Name, builtin)
 					if err != nil {
 						return err
 					}
@@ -227,9 +227,9 @@ func (env *EvalEnv) Intern(name string) *Symbol {
 
 // DefineBuiltins defines the built-in functions, defined in the
 // argument array.
-func (env *EvalEnv) DefineBuiltins(builtins []Builtin) error {
+func (env *EvalEnv) DefineBuiltins(libName []string, builtins []Builtin) error {
 	for _, bi := range builtins {
-		err := env.DefineBuiltin(bi)
+		err := env.DefineBuiltin(libName, bi)
 		if err != nil {
 			return err
 		}
@@ -238,7 +238,7 @@ func (env *EvalEnv) DefineBuiltins(builtins []Builtin) error {
 }
 
 // DefineBuiltin defines a built-in native function.
-func (env *EvalEnv) DefineBuiltin(builtin Builtin) error {
+func (env *EvalEnv) DefineBuiltin(libName []string, builtin Builtin) error {
 	if builtin.Return == nil {
 		return fmt.Errorf("builtin %v: no return type defined", builtin.Name)
 	}
@@ -248,6 +248,10 @@ func (env *EvalEnv) DefineBuiltin(builtin Builtin) error {
 			return fmt.Errorf("no builtin documentation for %v", builtin.Name)
 		}
 		builtin.Doc = doc
+		if len(builtin.Doc.Library) == 0 && len(libName) > 0 {
+			builtin.Doc.Library =
+				fmt.Sprintf("(%v)", strings.Join(libName, " "))
+		}
 	}
 
 	var minArgs, maxArgs int

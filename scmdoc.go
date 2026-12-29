@@ -21,9 +21,10 @@ import (
 var scmdocs embed.FS
 
 type Scmdoc struct {
-	Name string
-	Type string
-	Doc  string
+	Name    string
+	Type    string
+	Doc     string
+	Library string
 }
 
 func (scm *Scheme) LoadScmdocs(dir string) error {

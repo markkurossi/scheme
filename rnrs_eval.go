@@ -210,6 +210,7 @@ var schemeEvalBuiltins = []Builtin{
 			var kind Value = Boolean(false)
 			var doc Value = Boolean(false)
 			var sig Value = Boolean(false)
+			var lib Value = Boolean(false)
 
 			macro, ok := env.macros[id.Name]
 			if ok {
@@ -232,6 +233,9 @@ var schemeEvalBuiltins = []Builtin{
 					if len(v.Impl.Doc.Doc) > 0 {
 						doc = String(v.Impl.Doc.Doc)
 					}
+					if len(v.Impl.Doc.Library) > 0 {
+						lib = String(v.Impl.Doc.Library)
+					}
 					sig = String(v.Impl.Signature(false))
 				default:
 					if sym.Flags&FlagConst != 0 {
@@ -248,6 +252,7 @@ var schemeEvalBuiltins = []Builtin{
 			result.Add(NewPair(env.Intern("kind"), kind))
 			result.Add(NewPair(env.Intern("doc"), doc))
 			result.Add(NewPair(env.Intern("signature"), sig))
+			result.Add(NewPair(env.Intern("library"), lib))
 
 			return result.B(), nil
 		},
@@ -299,7 +304,7 @@ func init() {
 								fmt.Printf("scheme::import-builtin %v %v\n",
 									name, builtin.Name)
 							}
-							env.DefineBuiltin(builtin)
+							env.DefineBuiltin(lib.Name, builtin)
 						}
 					}
 				}
