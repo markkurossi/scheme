@@ -1626,7 +1626,48 @@ var numberBuiltins = []Builtin{
 			}
 		},
 	},
+	{
+		Name:   "quotient",
+		Args:   []string{"n", "n"},
+		Return: types.Number,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			switch n1 := args[0].(type) {
+			case Int:
+				switch n2 := args[1].(type) {
+				case Int:
+					return Int(n1 / n2), nil
 
+				case *BigInt:
+					return &BigInt{
+						I: new(big.Int).Div(big.NewInt(int64(n1)), n2.I),
+					}, nil
+
+				default:
+					return Int(0), fmt.Errorf("invalid number: %v", args[1])
+				}
+
+			case *BigInt:
+				switch n2 := args[1].(type) {
+				case Int:
+					return &BigInt{
+						I: new(big.Int).Div(n1.I, big.NewInt(int64(n2))),
+					}, nil
+
+				case *BigInt:
+					return &BigInt{
+						I: new(big.Int).Div(n1.I, n2.I),
+					}, nil
+
+				default:
+					return Int(0), fmt.Errorf("invalid number: %v", args[1])
+				}
+
+			default:
+				return Int(0), fmt.Errorf("quotient: invalid number: %v",
+					args[0])
+			}
+		},
+	},
 	{
 		Name:   "remainder",
 		Args:   []string{"n", "n"},
@@ -1664,7 +1705,8 @@ var numberBuiltins = []Builtin{
 				}
 
 			default:
-				return Int(0), fmt.Errorf("expt: invalid number: %v", args[0])
+				return Int(0), fmt.Errorf("remainder: invalid number: %v",
+					args[0])
 			}
 		},
 	},

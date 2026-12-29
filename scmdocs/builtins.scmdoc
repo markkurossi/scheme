@@ -92,6 +92,10 @@
 ;; implementation conversion rules.
 (define (number->integer))
 
+;; Returns the quotient of dividing number n1 by number n2. The result
+;; has the sign of the dividend (or is zero).
+(define (quotient))
+
 ;; Returns the remainder of dividing integer n1 by integer n2. The
 ;; result has the sign of the dividend (or is zero).
 (define (remainder))
