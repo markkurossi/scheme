@@ -388,6 +388,12 @@
 ;; associated with port, or #f if the port has no associated filename.
 (define (port-filename))
 
+;; Go Scheme s-expression parser extension. Infinite right parenthesis
+;; control EOF behavior when reading values from the port. When
+;; enabled, read operation adds right parenthesis to complete any
+;; pending s-expression.
+(define (set-port-infinite-rpar!))
+
 ;; Stores obj in the car field of mutable pair pair. Returns an
 ;; unspecified value.
 (define (set-car!))

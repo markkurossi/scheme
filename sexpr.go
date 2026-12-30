@@ -49,8 +49,10 @@ func NewSexprVender(in []Value) SexprSource {
 
 // SexprParser implements S-expression parser.
 type SexprParser struct {
-	lexer  *Lexer
-	Filter func(v Value) (Value, error)
+	lexer        *Lexer
+	InfiniteRPar bool
+	MissingRPar  int
+	Filter       func(v Value) (Value, error)
 }
 
 // NewSexprParser creates a new parser for the input file.
@@ -163,9 +165,17 @@ func (p *SexprParser) parseNext() (Value, error) {
 			t, err = p.lexer.Get()
 			if err != nil {
 				if errors.Is(err, io.EOF) {
-					return nil, p.lexer.errf("unexpected EOF")
+					if p.InfiniteRPar {
+						p.MissingRPar++
+						t = &Token{
+							Type: ')',
+						}
+					} else {
+						return nil, p.lexer.errf("unexpected EOF")
+					}
+				} else {
+					return nil, err
 				}
-				return nil, err
 			}
 			if t.Type == ')' {
 				if start == '[' {

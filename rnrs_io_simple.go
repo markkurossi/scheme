@@ -16,9 +16,10 @@ import (
 
 // Port implements Scheme ports.
 type Port struct {
-	Name        string
-	Native      interface{}
-	SexprSource SexprSource
+	Name         string
+	InfiniteRPar bool
+	Native       interface{}
+	SexprSource  SexprSource
 }
 
 // NewPort creates a new port for the native I/O channel.
@@ -62,7 +63,9 @@ func (p *Port) Sexpr() (Value, error) {
 		if !ok {
 			return nil, fmt.Errorf("invalid input port: %s", p)
 		}
-		p.SexprSource = NewSexprParser(p.Name, reader)
+		sexpr := NewSexprParser(p.Name, reader)
+		sexpr.InfiniteRPar = p.InfiniteRPar
+		p.SexprSource = sexpr
 	}
 	v, err := p.SexprSource.Next()
 	if err != nil {
@@ -365,6 +368,23 @@ var schemeIOSimpleBuiltins = []Builtin{
 				return Boolean(ok), nil
 			}
 			return String(port.Name), nil
+		},
+	},
+	{
+		Name:   "set-port-infinite-rpar!",
+		Args:   []string{"port", "bool"},
+		Return: types.Port,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			port, ok := args[0].(*Port)
+			if !ok {
+				return nil, fmt.Errorf("invalid port: %v", args[0])
+			}
+			inf, ok := args[1].(Boolean)
+			if !ok {
+				return nil, fmt.Errorf("invalid boolean: %v", args[1])
+			}
+			port.InfiniteRPar = bool(inf)
+			return port, nil
 		},
 	},
 }
