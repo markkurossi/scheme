@@ -96,7 +96,8 @@ func (p Point) SetTo(point Point) {
 }
 
 func isTagged(msg string) bool {
-	return []rune(msg)[0] > 0xff
+	runes := []rune(msg)
+	return len(runes) > 0 && runes[0] > 0xff
 }
 
 // Errorf implements Locator.Errorf.
