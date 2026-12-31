@@ -715,7 +715,7 @@ func (l *Lexer) newNumber(exact, inexact, negative bool, ival *big.Int,
 			zero := big.NewInt(0)
 			ival.Sub(zero, ival)
 		}
-		if exact {
+		if exact || !ival.IsInt64() {
 			token.Number = MakeNumber(ival)
 			token.NumberType = types.ExactInteger
 		} else {
