@@ -498,7 +498,8 @@ func (l *Lexer) Get() (*Token, error) {
 			for {
 				r, _, err := l.ReadRune()
 				if err != nil {
-					return nil, err
+					return nil,
+						fmt.Errorf("error %w while reading string literal", err)
 				}
 				if r == '"' {
 					break

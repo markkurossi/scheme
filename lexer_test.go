@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2022-2025 Markku Rossi
+// Copyright (c) 2022-2026 Markku Rossi
 //
 // All rights reserved.
 //
@@ -13,8 +13,9 @@ import (
 )
 
 var lexerTests = []struct {
-	i string
-	o *Token
+	i   string
+	o   *Token
+	err bool
 }{
 	{
 		i: "(",
@@ -218,6 +219,10 @@ var lexerTests = []struct {
 			Identifier: "=>",
 		},
 	},
+	{
+		i:   "\"foo",
+		err: true,
+	},
 }
 
 func TestLexer(t *testing.T) {
@@ -233,7 +238,11 @@ func TestLexer(t *testing.T) {
 					}
 					break
 				}
-				t.Fatalf("Lexer.Get: %v", err)
+				if !test.err {
+					t.Fatalf("Lexer.Get: %v", err)
+				}
+				// Error generated as expected.
+				break
 			}
 			count++
 			if !token.Equal(test.o) {
