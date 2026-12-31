@@ -960,7 +960,7 @@ func (scm *Scheme) VMWarningf(format string, a ...interface{}) {
 	msg := fmt.Sprintf(format, a...)
 
 	source, line, err := scm.Location()
-	if err != nil || line == 0 || len(source) == 0 {
+	if err != nil || len(source) == 0 {
 		scm.Stderr.Printf("\u22a5 warning: %v\n", msg)
 	} else if line == 0 {
 		scm.Stderr.Printf("%s: \u22a5 warning: %v\n", source, msg)
