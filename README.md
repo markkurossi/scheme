@@ -1,8 +1,8 @@
 # R6RS Scheme in Go
 
-This Scheme implementation provides mostly R6RS compliant scheme
+This Scheme implementation provides mostly R6RS-compliant Scheme
 written in Go. The system has a compiler that translates the scheme
-program into a byte code and a virtual machine that executes the
+program into a bytecode and a virtual machine that executes the
 code. It will implement all necessary Scheme features, including tail
 calls and continuations.
 
@@ -17,25 +17,25 @@ The implementation follows the R6RS specification but makes the
 following non-compliant design decisions:
  - The language is type aware and the compiler uses type inference to
    decide types for all expressions. The root of the type tree is
-   `any` which is the supertype of all types. Please, see the type
-   tree definition below.
+   `any` which is the supertype of all types. Please see the type tree
+   definition below.
  - Numeric tower:
    - Has exact and inexact integer and floating point types. The exact
      numbers use Go's `big.Int` and `big.Float` types and inexact
      numbers use `int64` and `float64` respectively
-   - Operations between exact and inexact numbers generate converts to
-     exact values (int64 + big.Int = big.Int), when the R6RS specifies
-     that the result should be inexact.
+   - Operations between exact and inexact numbers convert to exact
+     values (int64 + big.Int = big.Int), when the R6RS specifies that
+     the result should be inexact.
  - Global definitions are final and can't be redefined. However, it is
    possible to set their values if the new values are type-compatible
-   with the variable definition. You can assing values of same type or
-   subtype to a global variable.
+   with the variable definition. You can assign values of the same
+   type or a subtype to a global variable.
  - The `define-constant` syntax defines constant variables which can't
    be redefined.
  - Several unary (`pair?`, `null?`, `zero?`, `car`, `cdr`, `not`) and
    binary (`cons`, `+`, `-`, `*`, `/`, `=`, `<`, `>`, `<=`, `>=`)
    functions are inlined and implemented as VM bytecode operands. The
-   runtime also implements these funtions as procedures so it is
+   runtime also implements these functions as procedures so it is
    possible to `apply` them to arguments.
 
 ### Extensions
@@ -137,7 +137,7 @@ Any
      - [ ] div0-and-mod0
      - [ ] div0
      - [ ] mod0
-     - [ ] gcm
+     - [ ] gcd
      - [ ] lcm
      - [ ] numerator
      - [ ] denominator

@@ -130,7 +130,7 @@ func (p Point) Infof(format string, a ...interface{}) {
 	}
 }
 
-// Locator interface a source location.
+// Locator is an interface for a source location.
 type Locator interface {
 	From() Point
 	To() Point
@@ -244,7 +244,7 @@ func (c Comment) Empty() bool {
 	return len(c.Lines) == 0
 }
 
-// Lexer implement lexical analyser.
+// Lexer implement a lexical analyser.
 type Lexer struct {
 	in          *bufio.Reader
 	point       Point
@@ -328,7 +328,7 @@ func (l *Lexer) FlushEOL() error {
 	}
 }
 
-// Get get the next token.
+// Get returns the next token.
 func (l *Lexer) Get() (*Token, error) {
 	if l.ungot != nil {
 		token := l.ungot

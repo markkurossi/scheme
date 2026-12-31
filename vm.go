@@ -50,7 +50,7 @@ func (v *Error) HasLocation() bool {
 	return len(v.loc) > 0
 }
 
-// SetLocation sets the error's sour`ce code location.
+// SetLocation sets the error's source code location.
 func (v *Error) SetLocation(source string, line, col int) {
 	if len(source) == 0 && line == 0 {
 		return
