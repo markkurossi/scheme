@@ -67,10 +67,18 @@ var lexerTests = []struct {
 		},
 	},
 	{
+		i:   "#true",
+		err: true,
+	},
+	{
 		i: "#f",
 		o: &Token{
 			Type: TBoolean,
 		},
+	},
+	{
+		i:   "#false",
+		err: true,
 	},
 	{
 		i: "#b101",
@@ -251,6 +259,9 @@ func TestLexer(t *testing.T) {
 				}
 				// Error generated as expected.
 				break
+			}
+			if test.err {
+				t.Fatalf("input '%v' did not generate error", test.i)
 			}
 			count++
 			if !token.Equal(test.o) {

@@ -439,6 +439,14 @@ func (l *Lexer) Get() (*Token, error) {
 				}
 
 			case 't', 'f':
+				n, _, err := l.ReadRune()
+				if err == nil {
+					l.UnreadRune()
+					if isIdentifierSubsequent(n) {
+						return nil, l.errf("invalid boolean constant #%c%c",
+							r, n)
+					}
+				}
 				token := l.Token(TBoolean)
 				token.Bool = r == 't'
 				return token, nil
