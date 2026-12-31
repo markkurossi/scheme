@@ -7,6 +7,7 @@
 package scheme
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -15,6 +16,10 @@ import (
 	"strings"
 
 	"github.com/markkurossi/scheme/types"
+)
+
+var (
+	errDivideByZero = errors.New("divide by zero")
 )
 
 // Number represents numbers as they appeared in the source code. They
@@ -679,12 +684,18 @@ func numDiv(z1, z2 Value) (Value, error) {
 	case Int:
 		switch v2 := z2.(type) {
 		case Int:
+			if v2 == 0 {
+				return nil, errDivideByZero
+			}
 			return v1 / v2, nil
 
 		case Float:
 			return Float(v1) / v2, nil
 
 		case *BigInt:
+			if v2.I.Int64() == 0 {
+				return nil, errDivideByZero
+			}
 			return &BigInt{
 				I: new(big.Int).Quo(big.NewInt(int64(v1)), v2.I),
 			}, nil
@@ -724,6 +735,9 @@ func numDiv(z1, z2 Value) (Value, error) {
 	case *BigInt:
 		switch v2 := z2.(type) {
 		case Int:
+			if v2 == 0 {
+				return nil, errDivideByZero
+			}
 			return &BigInt{
 				I: new(big.Int).Quo(v1.I, big.NewInt(int64(v2))),
 			}, nil
@@ -735,6 +749,9 @@ func numDiv(z1, z2 Value) (Value, error) {
 			}, nil
 
 		case *BigInt:
+			if v2.I.Int64() == 0 {
+				return nil, errDivideByZero
+			}
 			return &BigInt{
 				I: new(big.Int).Quo(v1.I, v2.I),
 			}, nil
@@ -1635,9 +1652,15 @@ var numberBuiltins = []Builtin{
 			case Int:
 				switch n2 := args[1].(type) {
 				case Int:
+					if n2 == 0 {
+						return nil, errDivideByZero
+					}
 					return Int(n1 / n2), nil
 
 				case *BigInt:
+					if n2.I.Int64() == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Div(big.NewInt(int64(n1)), n2.I),
 					}, nil
@@ -1649,11 +1672,17 @@ var numberBuiltins = []Builtin{
 			case *BigInt:
 				switch n2 := args[1].(type) {
 				case Int:
+					if n2 == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Div(n1.I, big.NewInt(int64(n2))),
 					}, nil
 
 				case *BigInt:
+					if n2.I.Int64() == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Div(n1.I, n2.I),
 					}, nil
@@ -1677,9 +1706,15 @@ var numberBuiltins = []Builtin{
 			case Int:
 				switch n2 := args[1].(type) {
 				case Int:
+					if n2 == 0 {
+						return nil, errDivideByZero
+					}
 					return Int(n1 % n2), nil
 
 				case *BigInt:
+					if n2.I.Int64() == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Rem(big.NewInt(int64(n1)), n2.I),
 					}, nil
@@ -1691,11 +1726,17 @@ var numberBuiltins = []Builtin{
 			case *BigInt:
 				switch n2 := args[1].(type) {
 				case Int:
+					if n2 == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Rem(n1.I, big.NewInt(int64(n2))),
 					}, nil
 
 				case *BigInt:
+					if n2.I.Int64() == 0 {
+						return nil, errDivideByZero
+					}
 					return &BigInt{
 						I: new(big.Int).Rem(n1.I, n2.I),
 					}, nil
