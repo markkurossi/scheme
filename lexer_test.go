@@ -223,6 +223,14 @@ var lexerTests = []struct {
 		i:   "\"foo",
 		err: true,
 	},
+	{
+		i:   "\"foo\\",
+		err: true,
+	},
+	{
+		i:   "\"foo\\x",
+		err: true,
+	},
 }
 
 func TestLexer(t *testing.T) {

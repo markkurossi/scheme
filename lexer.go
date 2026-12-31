@@ -506,7 +506,8 @@ func (l *Lexer) Get() (*Token, error) {
 				} else if r == '\\' {
 					r, _, err = l.ReadRune()
 					if err != nil {
-						return nil, err
+						return nil, l.errf("error %v while reading \\ escape",
+							err)
 					}
 					switch r {
 					case '\\', '"', '|', '(':
@@ -532,7 +533,9 @@ func (l *Lexer) Get() (*Token, error) {
 						for {
 							r, _, err = l.ReadRune()
 							if err != nil {
-								return nil, err
+								return nil,
+									l.errf("error %v while reading hex literal",
+										err)
 							}
 							if r == ';' {
 								break
