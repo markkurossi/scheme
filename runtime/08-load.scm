@@ -7,10 +7,13 @@
 ;; Defines the Go Scheme library load path.
 (define load-path (list "/opt/scheme/share/lib"))
 
-(let ((gohome (getenv "GOHOME"))
+(let ((scheme-home (getenv "SCHEME_HOME"))
+      (gohome (getenv "GOHOME"))
       (home (getenv "HOME"))
       (gopath "/src/github.com/markkurossi/scheme/lib"))
   (cond
+   ((string? scheme-home)
+    (set! load-path (cons scheme-home load-path)))
    ((string? gohome)
     (set! load-path (cons (string-append gohome gopath) load-path)))
    ((string? home)
