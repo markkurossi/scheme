@@ -222,17 +222,17 @@ Any
    - [ ] 8. I/O
      - [ ] 8.2. Port I/O `(rnrs io ports (6))`
      - [ ] 8.3. Simple I/O `(rnrs io simple (6))`
-       - [ ] eof-object
-       - [ ] eof-object?
+       - [x] eof-object
+       - [x] eof-object?
        - [ ] call-with-input-file
        - [ ] call-with-output-file
-       - [ ] current-input-port
+       - [x] current-input-port
        - [ ] with-input-from-file
        - [ ] with-output-to-file
-       - [ ] open-input-file
-       - [ ] open-output-file
-       - [ ] close-input-port
-       - [ ] close-output-port
+       - [x] open-input-file
+       - [x] open-output-file
+       - [x] close-input-port
+       - [x] close-output-port
        - [ ] read-char
        - [ ] peek-char
        - [x] read

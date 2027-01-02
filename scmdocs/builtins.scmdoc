@@ -356,9 +356,17 @@
 ;; an I/O exception if the file cannot be opened.
 (define (open-input-file))
 
+;; Opens filename for textual output and returns an output port.
+;; Raises an I/O exception if the file cannot be opened.
+(define (open-output-file))
+
 ;; Closes input port and releases its associated resources. The port
 ;; must not be used for further input.
 (define (close-input-port))
+
+;; Closes output port and releases its associated resources. The port
+;; must not be used for further output.
+(define (close-output-port))
 
 ;; Reads one datum from the specified input port, or from the current
 ;; input port if omitted. Returns the end-of-file object at end of

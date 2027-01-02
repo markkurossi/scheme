@@ -86,6 +86,22 @@ func (fs *FileSystem) Open(name string) (*os.File, error) {
 	return mount.root.Open(path)
 }
 
+// OpenFile implements os.OpenFile.
+func (fs *FileSystem) OpenFile(name string, flag int, perm os.FileMode) (
+	*os.File, error) {
+	mount, path, err := fs.mount(name)
+	if err != nil {
+		return nil, err
+	}
+	if (flag&(os.O_RDONLY|os.O_RDWR)) != 0 && !mount.read {
+		return nil, os.ErrPermission
+	}
+	if (flag&(os.O_WRONLY|os.O_RDWR)) != 0 && !mount.write {
+		return nil, os.ErrPermission
+	}
+	return mount.root.OpenFile(path, flag, perm)
+}
+
 // Stat implements os.Stat.
 func (fs *FileSystem) Stat(name string) (os.FileInfo, error) {
 	mount, path, err := fs.mount(name)

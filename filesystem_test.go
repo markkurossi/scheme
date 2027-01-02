@@ -45,10 +45,14 @@ func TestFSRoot(t *testing.T) {
 var mounts = []struct {
 	mount string
 	dir   string
+	read  bool
+	write bool
 }{
 	{
 		mount: "man",
 		dir:   "docs",
+		read:  true,
+		write: true,
 	},
 	{
 		mount: "scheme",
@@ -87,7 +91,8 @@ func TestFSMounts(t *testing.T) {
 		if err != nil {
 			t.Fatalf("could not open root %v: %v", mount.dir, err)
 		}
-		err = fs.Mount(mount.mount, NewFileMount(root, true, true, -1, -1))
+		err = fs.Mount(mount.mount, NewFileMount(root, mount.read, mount.write,
+			-1, -1))
 		if err != nil {
 			t.Fatalf("mount failed: %v", err)
 		}
@@ -106,6 +111,29 @@ func TestFSMounts(t *testing.T) {
 				t.Errorf("invalid path: got %v, expected %v", path, test.path)
 			}
 		}
+	}
+
+	// Read tests.
+
+	f, err := fs.Open("man/r6rs.pdf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Close()
+
+	file := "scheme/rnrs.scm"
+	f, err = fs.Open(file)
+	if err == nil {
+		t.Errorf("opened non-readable '%v'", file)
+		f.Close()
+	}
+
+	// Write tests.
+	file = "scheme/notes.txt"
+	f, err = fs.OpenFile(file, os.O_RDWR|os.O_CREATE, 0644)
+	if err == nil {
+		t.Errorf("created non-writable '%v'", file)
+		f.Close()
 	}
 
 	// ReadDir tests.
@@ -137,4 +165,6 @@ func TestFSMounts(t *testing.T) {
 		}
 		t.Logf("%v: %v\t%v\n", idx, entry.Name(), info.Size())
 	}
+
+	//
 }

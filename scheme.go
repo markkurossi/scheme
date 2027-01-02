@@ -103,8 +103,7 @@ func NewSystemParams() (Params, error) {
 type Permissions uint64
 
 var permissionNames = []string{
-	"fs-read",
-	"fs-write",
+	"os-exit",
 }
 
 func (p Permissions) String() string {
@@ -124,10 +123,8 @@ func (p Permissions) String() string {
 
 // Runtime permissions.
 const (
-	PermFSRead Permissions = 1 << iota
-	PermFSWrite
-
-	PermAll Permissions = 0xffffffffffffffff
+	PermOSExit Permissions = 1 << iota
+	PermAll    Permissions = 0xffffffffffffffff
 )
 
 // Verbose returns true if verbose output is enabled.

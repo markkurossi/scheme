@@ -32,9 +32,10 @@ var rnrsProgramsBuiltins = []Builtin{
 		},
 	},
 	{
-		Name:   "exit",
-		Args:   []string{"[obj]"},
-		Return: types.Any,
+		Name:        "exit",
+		Permissions: PermOSExit,
+		Args:        []string{"[obj]"},
+		Return:      types.Any,
 		Native: func(scm *Scheme, args []Value) (Value, error) {
 			code := 0
 			if len(args) == 1 {
