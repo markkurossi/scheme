@@ -292,31 +292,41 @@
 
 ;; Returns #t if the path names an existing file-system entry;
 ;; otherwise returns #f.
-(define (file-exists?))
+(define (file-exists? path))
 
 ;; Go Scheme file-system extension. Returns #t if path names a
 ;; directory; otherwise returns #f.
-(define (file-directory?))
+(define (file-directory? path))
 
 ;; Go Scheme file-system extension. Returns #t if path names a regular
 ;; file; otherwise returns #f.
-(define (file-regular?))
+(define (file-regular? path))
 
 ;; Go Scheme file-system extension. Returns #t if path names a
 ;; symbolic link; otherwise returns #f.
-(define (file-symbolic-link?))
+(define (file-symbolic-link? path))
 
-;; Deletes the file named by filename. Raises an exception if the file
-;; cannot be deleted.
-(define (delete-file))
+;; Deletes the file (or empty directory) named by filename. Raises an
+;; exception if the file cannot be deleted.
+(define (delete-file filename))
 
-;; Go Scheme file-system extension. Returns the current working
-;; directory as a string.
-(define (current-directory))
+;; Go Scheme file-system extension. If no path is specified, returns
+;; the current working directory as a string. If path is specified,
+;; changes the current working directory into the specified path. The
+;; path must be a directory.
+(define (current-directory [path]))
 
 ;; Go Scheme file-system extension. Returns a list of names of entries
-;; in the directory named by path.
-(define (directory-list))
+;; in the directory named by path. If path is omitted, lists the
+;; current working directory.
+(define (directory-list [path]))
+
+;; Go Scheme file-system extension. Creates a new directory with the
+;; specified name and permission bits.
+;;
+;; If perm contains bits other than the nine least-significant bits
+;; (#o777), mkdir returns an error.
+(define (mkdir path perm))
 
 ;; Returns an input port that reads characters from string str.
 (define (open-string-input-port))

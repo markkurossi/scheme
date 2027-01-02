@@ -121,6 +121,33 @@ var rnrsFilesBuiltins = []Builtin{
 		},
 	},
 	{
+		Name:   "mkdir",
+		Args:   []string{"path<string>", "[mode<int>]"},
+		Return: types.Boolean,
+		Native: func(scm *Scheme, args []Value) (Value, error) {
+			path, ok := args[0].(String)
+			if !ok {
+				return nil, fmt.Errorf("invalid directory: %v", args[0])
+			}
+			var mode uint32 = 0750
+			if len(args) == 2 {
+				switch m := args[1].(type) {
+				case Int:
+					mode = uint32(m)
+				case *BigInt:
+					mode = uint32(m.I.Int64())
+				default:
+					return nil, fmt.Errorf("invalid mode: %v", args[1])
+				}
+			}
+			err := scm.Params.FS.Mkdir(string(path), os.FileMode(mode))
+			if err != nil {
+				return nil, err
+			}
+			return Boolean(true), nil
+		},
+	},
+	{
 		Name: "directory-list",
 		Args: []string{"[path<string>]"},
 		Return: &types.Type{

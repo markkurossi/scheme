@@ -177,6 +177,18 @@ func (fs *FileSystem) Getwd() (string, error) {
 	return fs.wd, nil
 }
 
+// Mkdir implements os.Mkdir.
+func (fs *FileSystem) Mkdir(name string, perm os.FileMode) error {
+	mount, path, err := fs.mount(name)
+	if err != nil {
+		return err
+	}
+	if !mount.write {
+		return os.ErrPermission
+	}
+	return mount.root.Mkdir(path, perm)
+}
+
 // ReadDir implements os.ReadDir.
 func (fs *FileSystem) ReadDir(name string) ([]os.DirEntry, error) {
 	name = filepath.Clean(name)
