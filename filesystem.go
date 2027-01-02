@@ -148,12 +148,24 @@ func (fs *FileSystem) Remove(name string) error {
 // Chdir implements os.Chdir.
 func (fs *FileSystem) Chdir(dir string) error {
 	dir = filepath.Clean(dir)
-	mount, _, err := fs.mount(dir)
+	if !filepath.IsAbs(dir) {
+		dir = filepath.Join(fs.wd, dir)
+		dir = filepath.Clean(dir)
+	}
+	mount, path, err := fs.mount(dir)
 	if err != nil {
 		return err
 	}
 	if !mount.read {
 		return os.ErrPermission
+	}
+	// Check that the mount path is a directory.
+	info, err := mount.root.Lstat(path)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return iofs.ErrInvalid
 	}
 	fs.wd = dir
 
