@@ -93,10 +93,17 @@ func (fs *FileSystem) OpenFile(name string, flag int, perm os.FileMode) (
 	if err != nil {
 		return nil, err
 	}
-	if (flag&(os.O_RDONLY|os.O_RDWR)) != 0 && !mount.read {
+	accMask := flag & (os.O_RDONLY | os.O_WRONLY | os.O_RDWR)
+	if accMask&os.O_RDWR != 0 && (!mount.read || !mount.write) {
 		return nil, os.ErrPermission
 	}
-	if (flag&(os.O_WRONLY|os.O_RDWR)) != 0 && !mount.write {
+	if accMask&os.O_WRONLY != 0 && !mount.write {
+		return nil, os.ErrPermission
+	}
+	if accMask&os.O_RDONLY != 0 && !mount.read {
+		return nil, os.ErrPermission
+	}
+	if accMask == os.O_RDONLY && !mount.read {
 		return nil, os.ErrPermission
 	}
 	return mount.root.OpenFile(path, flag, perm)
@@ -140,7 +147,6 @@ func (fs *FileSystem) Remove(name string) error {
 
 // Chdir implements os.Chdir.
 func (fs *FileSystem) Chdir(dir string) error {
-	fmt.Printf("FileSystem.Chdir(%q)\n", dir)
 	dir = filepath.Clean(dir)
 	mount, _, err := fs.mount(dir)
 	if err != nil {

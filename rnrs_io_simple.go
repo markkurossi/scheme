@@ -250,7 +250,7 @@ var rnrsIOSimpleBuiltins = []Builtin{
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
 			f, err := scm.Params.FS.OpenFile(string(filename),
-				os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0644)
+				os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
 			if err != nil {
 				return nil, err
 			}

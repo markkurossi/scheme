@@ -58,6 +58,11 @@ var mounts = []struct {
 		mount: "scheme",
 		dir:   "lib",
 	},
+	{
+		mount: "rt",
+		dir:   "runtime",
+		read:  true,
+	},
 }
 
 var mountTests = []struct {
@@ -133,6 +138,41 @@ func TestFSMounts(t *testing.T) {
 	f, err = fs.OpenFile(file, os.O_RDWR|os.O_CREATE, 0644)
 	if err == nil {
 		t.Errorf("created non-writable '%v'", file)
+		f.Close()
+	}
+
+	// OpenFile tests.
+	file = "/scheme/rnrs.scm"
+	f, err = fs.OpenFile(file, os.O_RDONLY, 0644)
+	if err == nil {
+		t.Errorf("OpenFile opened non-readable '%v'", file)
+		f.Close()
+	}
+	f, err = fs.OpenFile(file, os.O_WRONLY, 0644)
+	if err == nil {
+		t.Errorf("OpenFile opened non-writable '%v'", file)
+		f.Close()
+	}
+	f, err = fs.OpenFile(file, os.O_RDWR, 0644)
+	if err == nil {
+		t.Errorf("OpenFile opened non-read-writable '%v'", file)
+		f.Close()
+	}
+
+	file = "/rt/00-core.scm"
+	f, err = fs.OpenFile(file, os.O_RDONLY, 0644)
+	if err != nil {
+		t.Errorf("OpenFile read-only '%v': %v", file, err)
+	}
+	f.Close()
+	f, err = fs.OpenFile(file, os.O_WRONLY, 0644)
+	if err == nil {
+		t.Errorf("OpenFile O_WRONLY read-only '%v'", file)
+		f.Close()
+	}
+	f, err = fs.OpenFile(file, os.O_RDWR, 0644)
+	if err == nil {
+		t.Errorf("OpenFile O_RDWR read-only '%v'", file)
 		f.Close()
 	}
 
