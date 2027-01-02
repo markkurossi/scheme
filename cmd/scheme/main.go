@@ -126,11 +126,14 @@ func main() {
 		defer pprof.StopCPUProfile()
 	}
 
-	params := scheme.Params{
-		Permissions: scheme.PermAll,
-		Verbosity:   int(verbose),
-		NoRuntime:   *noRuntime,
+	params, err := scheme.NewSystemParams()
+	if err != nil {
+		log.Fatal(err)
 	}
+	params.Permissions = scheme.PermAll
+	params.Verbosity = int(verbose)
+	params.NoRuntime = *noRuntime
+
 	for _, p := range pragmas {
 		switch p.key {
 		case "verbose-typecheck":

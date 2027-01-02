@@ -9,7 +9,6 @@ package scheme
 import (
 	"fmt"
 	"io"
-	"os"
 
 	"github.com/markkurossi/scheme/types"
 )
@@ -234,7 +233,7 @@ var rnrsIOSimpleBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			f, err := os.Open(string(filename))
+			f, err := scm.Params.FS.Open(string(filename))
 			if err != nil {
 				return nil, err
 			}

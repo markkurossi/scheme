@@ -28,7 +28,7 @@ var rnrsFilesBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			_, err := os.Stat(string(filename))
+			_, err := scm.Params.FS.Stat(string(filename))
 			return Boolean(!errors.Is(err, os.ErrNotExist)), nil
 		},
 	},
@@ -41,7 +41,7 @@ var rnrsFilesBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			info, err := os.Lstat(string(filename))
+			info, err := scm.Params.FS.Lstat(string(filename))
 			if err != nil {
 				return nil, err
 			}
@@ -57,7 +57,7 @@ var rnrsFilesBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			info, err := os.Lstat(string(filename))
+			info, err := scm.Params.FS.Lstat(string(filename))
 			if err != nil {
 				return nil, err
 			}
@@ -73,7 +73,7 @@ var rnrsFilesBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			info, err := os.Lstat(string(filename))
+			info, err := scm.Params.FS.Lstat(string(filename))
 			if err != nil {
 				return nil, err
 			}
@@ -89,7 +89,7 @@ var rnrsFilesBuiltins = []Builtin{
 			if !ok {
 				return nil, fmt.Errorf("invalid filename: %v", args[0])
 			}
-			err := os.Remove(string(filename))
+			err := scm.Params.FS.Remove(string(filename))
 			if err != nil {
 				return nil, err
 			}
@@ -107,13 +107,13 @@ var rnrsFilesBuiltins = []Builtin{
 				if !ok {
 					return nil, fmt.Errorf("invalid directory: %v", args[0])
 				}
-				err := os.Chdir(string(d))
+				err := scm.Params.FS.Chdir(string(d))
 				if err != nil {
 					return nil, err
 				}
 				return d, nil
 			}
-			d, err := os.Getwd()
+			d, err := scm.Params.FS.Getwd()
 			if err != nil {
 				return nil, err
 			}
@@ -129,28 +129,30 @@ var rnrsFilesBuiltins = []Builtin{
 			Cdr:  types.Any,
 		},
 		Native: func(scm *Scheme, args []Value) (Value, error) {
-			dir := "."
-			if len(args) == 1 {
+			var dir string
+			var err error
+
+			if len(args) == 0 {
+				dir, err = scm.Params.FS.Getwd()
+				if err != nil {
+					return nil, err
+				}
+			} else {
 				d, ok := args[0].(String)
 				if !ok {
 					return nil, fmt.Errorf("invalid path: %v", args[0])
 				}
 				dir = string(d)
 			}
-			f, err := os.Open(dir)
-			if err != nil {
-				return nil, err
-			}
-			defer f.Close()
 
-			names, err := f.Readdirnames(0)
+			entries, err := scm.Params.FS.ReadDir(dir)
 			if err != nil {
 				return nil, err
 			}
 
 			var result Pair
-			for i := len(names) - 1; i >= 0; i-- {
-				result = NewPair(String(names[i]), result)
+			for i := len(entries) - 1; i >= 0; i-- {
+				result = NewPair(String(entries[i].Name()), result)
 			}
 
 			return result, nil

@@ -7,6 +7,7 @@
 package scheme
 
 import (
+	"os"
 	"testing"
 )
 
@@ -16,8 +17,24 @@ type logger struct {
 }
 
 func newTestScheme(t *testing.T) *Scheme {
+	wd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root, err := os.OpenRoot("/")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fs := NewFileSystem(wd)
+	err = fs.Mount("/", NewFileMount(root, true, true, -1, -1))
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	scm, err := NewWithParams(Params{
 		Permissions: PermAll,
+		FS:          fs,
 	})
 	if err != nil {
 		t.Fatal(err)

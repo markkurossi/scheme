@@ -47,6 +47,9 @@ type Scheme struct {
 
 // Params define the configuration parameters for Scheme.
 type Params struct {
+	// The file system instance.
+	FS *FileSystem
+
 	// Permissions define the runtime permissions. As a default, no
 	// permissions are defined i.e. only safe procedures can be
 	// executed.
@@ -72,6 +75,28 @@ type Params struct {
 	// Pragmas.
 	Pragma  Pragmas
 	pragmas []Pragmas
+}
+
+// NewSystemParams implement default parameters with read/write
+// filesystem access.
+func NewSystemParams() (Params, error) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return Params{}, err
+	}
+	root, err := os.OpenRoot("/")
+	if err != nil {
+		return Params{}, err
+	}
+
+	fs := NewFileSystem(wd)
+	err = fs.Mount("/", NewFileMount(root, true, true, -1, -1))
+	if err != nil {
+		return Params{}, err
+	}
+	return Params{
+		FS: fs,
+	}, nil
 }
 
 // Permissions define the runtime permissions.
@@ -141,7 +166,11 @@ type Pragmas struct {
 
 // New creates a new Scheme interpreter.
 func New() (*Scheme, error) {
-	return NewWithParams(Params{})
+	params, err := NewSystemParams()
+	if err != nil {
+		return nil, err
+	}
+	return NewWithParams(params)
 }
 
 // NewWithParams creates a new Scheme interpreter with the parameters.
@@ -221,7 +250,7 @@ func (scm *Scheme) InteractionEnv() *EvalEnv {
 
 // EvalFile evaluates the scheme file.
 func (scm *Scheme) EvalFile(file string) (Value, error) {
-	in, err := os.Open(file)
+	in, err := scm.Params.FS.Open(file)
 	if err != nil {
 		return nil, err
 	}

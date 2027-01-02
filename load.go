@@ -9,7 +9,6 @@ package scheme
 import (
 	"fmt"
 	"io"
-	"os"
 	"path"
 
 	"github.com/markkurossi/scheme/types"
@@ -90,7 +89,7 @@ var loadBuiltins = []Builtin{
 
 // LoadFile loads and compiles the file.
 func (scm *Scheme) LoadFile(file string) (Value, error) {
-	in, err := os.Open(file)
+	in, err := scm.Params.FS.Open(file)
 	if err != nil {
 		return nil, err
 	}
