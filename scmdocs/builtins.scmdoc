@@ -378,6 +378,57 @@
 ;; must not be used for further output.
 (define (close-output-port))
 
+;; Each ⟨file-options symbol⟩ must be a symbol. The file-options
+;; syntax returns a file-options object that encapsulates the
+;; specified options.
+
+;; When supplied to an operation that opens a file for output, the
+;; file-options object returned by (file-options) specifies that the
+;; file is created if it does not exist and an exception is raised if
+;; it does exist. The following standard options can be included to
+;; modify the default behavior.
+;;
+;; - no-create: If the file does not already exist, it is not created;
+;;   instead, an exception is raised. If the file already exists, an
+;;   exceptionis not raised and the file is truncated to zero length.
+;;
+;; - no-fail: If the file already exists, an exception is not raised,
+;;   even if no-create is not included, and the file is truncated to
+;;   zero length.
+;;
+;; - no-truncate: If the file already exists and the exception has
+;;   been inhibited by inclusion of no-create or no-fail, the file is
+;;   not truncated, but the port’s current position is still set to
+;;   the beginning of the file.
+;;
+;; These options have no eﬀect when a file is opened only for input.
+;;
+;; Note: Only the name of ⟨file-options symbol⟩ is significant.
+(define (file-options file-option<sym>...))
+
+;; The open-file-input-port procedure returns an input port for the
+;; named file. The file-options are optional.
+;;
+;; The file-options argument, which may determine various aspects of
+;; the returned port, defaults to the value of (file-options).
+(define (open-file-input-port filename<string> [file-options<any>]))
+
+;; The open-file-output-port procedure returns an output port for the
+;; named file.
+;;
+;; The file-options argument, which may determine various aspects of
+;; the returned port, defaults to the value of (file-options).
+(define (open-file-output-port filename<string> [file-options<any>]))
+
+;; Returns a single port that is both an input port and an output port
+;; for the named file.
+;;
+;; The optional arguments default as described in the specification of
+;; open-file-output-port. If the input/output port supports
+;; port-position and/or set-port-position!, the same port position is
+;; used for both input and output.
+(define (open-file-input/output-port filename<string> [file-options<any>]))
+
 ;; Reads one datum from the specified input port, or from the current
 ;; input port if omitted. Returns the end-of-file object at end of
 ;; input.
